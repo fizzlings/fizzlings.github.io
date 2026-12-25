@@ -125,7 +125,7 @@ const PLACES=[
 ].map(p=>({...p,top:rgb(p.sky.slice(0,7)),low:rgb(p.sky.slice(8)),near:p.land.slice(0,7),far:p.land.slice(8)}));
 const ORDER=[0,2,1,8,5,7,3,9,4,6,10,11,12,13,14,15,16,17,18,19,20],place=level=>PLACES[ORDER[Math.min(20,Math.floor(level/50))]];   // castle, lighthouse, pyramid, snow, fairground, pagoda, twin towers, trophy, old windmill, volcano, then the ten new tiles' own: frog, shields, kites, star, treasure, canyon, palm, camp, clock, rainbow. And a globe
 const sheet=(w,h,dpr)=>{const c=document.createElement('canvas');c.width=Math.ceil(w*dpr);c.height=Math.ceil(h*dpr);const k=c.getContext('2d');k.scale(dpr,dpr);return[c,k]};
-// o: w h dpr, line (the horizon), floor (where the rocket stands), s (its scale), P (the place), block(k,size,colour) and tile(k,size,kind)
+// o: w h dpr, line (the horizon), floor (where the rocket stands), s (its scale), stack (whether the loose tiles are piled up), P (the place), block(k,size,colour) and tile(k,size,kind)
 function build(o){
   const{w,h,dpr,line,floor,P,block,tile}=o,[c,k]=sheet(w,h,dpr),cx=w/2,wide=Math.min(w,560,o.s*375);let seed=7;const r=()=>(seed=seed*16807%2147483647)/2147483647;
   // sky: clouds by day, stars by night
@@ -146,7 +146,7 @@ function build(o){
   const g=k.createLinearGradient(0,line,0,line+d*.4);g.addColorStop(0,css(mix(P.low,P.top,.25),.5));g.addColorStop(1,css(P.low,0));k.fillStyle=g;k.fillRect(0,line,w,d*.4);
   k.fillStyle=css(rgb(INK),.18);k.fillRect(0,line-1,w,2.500);
   // loose tiles either side of the launch pad
-  const pile=(x,s,cols)=>cols.forEach(([dx,dy,v,a=0])=>{if(!dy){k.fillStyle=css(rgb(INK),.22);k.beginPath();k.ellipse(x+dx*s,floor+s*.05,s*.56,s*.13,0,0,TAU);k.fill()}k.save();k.translate(x+dx*s,floor-s*(.42+dy*.92));k.rotate(a);tile(k,s,v);k.restore()});
+  const pile=(x,s,cols)=>cols.forEach(([dx,dy,v,a=0])=>{if(dy&&!o.stack)return;if(!dy){k.fillStyle=css(rgb(INK),.22);k.beginPath();k.ellipse(x+dx*s,floor+s*.05,s*.56,s*.13,0,0,TAU);k.fill()}k.save();k.translate(x+dx*s,floor-s*(.42+dy*.92));k.rotate(a);tile(k,s,v);k.restore()});
   const s=wide*.128;pile(cx-wide*.405,s,[[-.52,0,3],[.5,0,2,.05],[-.05,1,1,-.09]]);pile(cx+wide*.41,s,[[-.42,0,4,-.04],[.6,0,1],[.12,1,7,.12]]);
   return c;
 }
@@ -211,7 +211,7 @@ return{place,PLACES,build,hero,spark};
 })();
 
 const CODE='.^>v<|-*+@=!MXP',ANG=[0,-PI/2,0,PI/2,PI,PI/2,0,0,0,0,0,PI/2,0,0,0],PAIRS=['#9b5cff','#ff9500','#b6ff3d','#39c8ff','#ff5b86','#fff9ee','#17a56e','#ffcf1f'];   // PAIRS: portals and twins that belong together share a colour. Keys and their locks take them from the other end
-const KEYS=[7,3,4,2,0,5,1,6].map(i=>PAIRS[i]),ODD=['hop','echo','lob','dial','paint'];   // ODD: arrows that do something besides firing
+const KEYS=[7,3,4,5,0,2,1,6].map(i=>PAIRS[i]),ODD=['hop','echo','lob','dial','paint'];   // ODD: arrows that do something besides firing
 const clamp=(v,a,b)=>v<a?a:v>b?b:v,lerp=(a,b,t)=>a+(b-a)*t,rand=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.random()*a.length|0];
 const INK='#170b3b',PAPER='#fff9ee',SUN='#ffcf1f',LOGO=['Fizz','lings'];let logoFit=1;   // the name, one word on each line. Longer words are set smaller, to stay on the burst
 const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),COAL=['#4a3a86','#2a1d58'];
@@ -588,7 +588,7 @@ function wire(hit,el,board,first){
 }
 
 /* ---------- the first screen ---------- the whole page is the board's ground, and what pops stays lying on the floor. Three boards are
-   a taste; after that, their place belongs to the 500 in the game */
+   a taste; after that, their place belongs to the 1,000 and more in the game */
 {
   const el=$('play'),hit=$('set-off'),theme=doc.querySelector('meta[name=theme-color]'),more=$('more'),get=doc.querySelector('.poster>.soon,.poster>.badges');let end=null,front=0,frontV=0,ray=0,at=0,idle=0,tone='',played=false,sink=0;
   const pile={u:9,tops:[],
@@ -602,13 +602,13 @@ function wire(hit,el,board,first){
     place(W,H){const r=hit.getBoundingClientRect(),e=el.getBoundingClientRect(),S=Math.max(12,Math.floor(Math.min(r.width/W,r.height/(H+.2),68)));this.wide=Math.min(a.w*.48,Math.max(r.width,r.height)*.62);return[S,r.left-e.left+(r.width-S*W)/2,r.top-e.top+(r.height-S*H)/2]},
     gone(n){say(`All ${n} popped.`)},done(){pile.drop();if(++at===BOARDS.length)return finish();this.least=1.5+.014*BOARDS[at].rows.join('').replace(/\./g,'').length;this.load(BOARDS[at]);idle=0}});
   board.least=2.7;
-  function finish(){const focused=doc.activeElement===hit;hit.hidden=true;more.append(get.cloneNode(true));get.style.visibility='hidden';more.hidden=false;if(focused)more.focus({preventScroll:true});front=calm?1:0;end=[0,0,1];ends();say('500 more levels, in the game.');play('swell',.5,1.6);[0,4,7,12].forEach((s,i)=>play('pluck',.4,2**(s/12),.18+i*.05,.5))}
-  function ends(){const r=more.firstChild.getBoundingClientRect(),e=el.getBoundingClientRect();end=[r.left-e.left+r.width/2,r.top-e.top+r.height/2,Math.min(r.height/3.25,r.width/3.5,230)]}   // where the burst goes
+  function finish(){const focused=doc.activeElement===hit;hit.hidden=true;more.append(get.cloneNode(true));get.style.visibility='hidden';more.hidden=false;if(focused)more.focus({preventScroll:true});front=calm?1:0;end=[0,0,1];ends();say('More than 1,000 levels are waiting in the game.');play('swell',.5,1.6);[0,4,7,12].forEach((s,i)=>play('pluck',.4,2**(s/12),.18+i*.05,.5))}
+  function ends(){const r=more.firstChild.getBoundingClientRect(),e=el.getBoundingClientRect();end=[r.left-e.left+r.width/2,r.top-e.top+r.height/2,Math.min(r.height/3.25,r.width/5.6,230)]}   // where the burst goes
   const a=act(el,{board,lazy:()=>board.lazy&&sink<1&&!(end&&!calm),
     fit(){pile.fit();if(end)ends();if(!board.lv)board.load(BOARDS[at]);board.fit(a.d);board.fx=a.w/2;board.fy=a.h/2},
     step(dt){board.step(dt);pile.settle();if(end){frontV+=((1-front)*260-frontV*14)*dt;front+=frontV*dt}ray+=dt*board.ts*(calm?0:.05+board.heat*1.5);if(board.ready&&!board.hover){idle+=dt;if(idle>(played?5:.6))board.glow=board.lv.glow}else if(board.hover)board.glow=-1},
     draw(){start(a);const c=hot(board.heat),t=css(c),x=board.bx+board.S*board.W/2,y=board.by+board.S*board.H/2,far=Math.hypot(a.w,a.h)*1.2;g.fillStyle=t;g.fillRect(0,0,a.w,a.h);g.fillStyle='rgba(255,255,255,.09)';g.beginPath();for(let i=0;i<14;i++){const b=ray+i*TAU/14;g.moveTo(x,y);g.lineTo(x+Math.cos(b)*far,y+Math.sin(b)*far);g.lineTo(x+Math.cos(b+TAU/28)*far,y+Math.sin(b+TAU/28)*far)}g.fill();
-      if(pile.c)g.drawImage(pile.c,0,a.h-170,a.w,170);board.draw(c);if(end)slam(end[0],end[1],end[2]*Math.max(0,front),'500',-.07+(calm?0:Math.sin(clock*2.4)*.02));if(board.flash>0){g.fillStyle=`rgba(255,255,255,${board.flash})`;g.fillRect(0,0,a.w,a.h)}
+      if(pile.c)g.drawImage(pile.c,0,a.h-170,a.w,170);board.draw(c);if(end)slam(end[0],end[1],end[2]*Math.max(0,front),'1,000+',-.07+(calm?0:Math.sin(clock*2.4)*.02));if(board.flash>0){g.fillStyle=`rgba(255,255,255,${board.flash})`;g.fillRect(0,0,a.w,a.h)}
       if(t!==tone&&theme){tone=t;theme.content=t}}});
   wire(hit,el,board,()=>{played=true;idle=0});
 }
