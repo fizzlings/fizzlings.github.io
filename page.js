@@ -326,9 +326,6 @@ function glove(k,x,y,a){k.save();k.translate(x,y);k.rotate(a);k.fillStyle=INK;co
 const BOARDS=[
  {"name":"face","glow":83,"rows":["..>>v>vv<v<..",".++<|^v+^+^+.","+<<+<+>>>>^+v","v<...^<+...v<","v+*..>^+*..>v",">v...^<<...v+","v+>>>>>^><+<v","|v.........v^","++.........^+","^>+.......>+^",".^<v<...v<v<.","..^-^-<<<^<.."]},
  {"name":"heart","glow":71,"rows":[".>>v...*>*.","+^<>v.+^v<+","|>+|<>^v*v|",">^v>v+->v^+","^<*v+v^<>+^",".^<>v^v^++.","..^<+v^>+..","...+<+>^...","....^+^....",".....^....."]},
- {"name":"ghost","glow":71,"rows":["...+<*++...","..-v+v^v+..",".>^+^>^>+v.",".^<..v..|<.",".>^..^..>+.",".^|<v<v<v<.",">^v^<^<+<+*","^<<>v>->>*+",">v>^*^>>>>v","^++.++^.+++",".+...+...+."]},
- {"name":"bolt","glow":93,"rows":["....+>v+<..","...>^|<+...","...^<>v....","..>>^+<....","..^*v<v<+<.",".*++@v<>+..","....v<@^...","....>+^....","...vv<.....","...++......","..++.......","..+........"]},
- {"name":"rocket","glow":82,"rows":[".....v.....","....+++....","...*+>+*...","...+v.+v...","...v^.^v...","...^+v^*...","..+>^>^>v..",".+^<<<+<<|.","+^.v+^v+.++","^..+^+<+..^","...+.+.+..."]},
  {"name":"bomb","glow":81,"rows":[".......+-+.","......>+.*.",".....>v....","...>*^>v...","..>^v^<>v..",".>^+<>^v+v.","|+<>+^<^v>v","+++<v>^|^+<",".^>*v|<^v<.","..^<>>^+<..","...*<<*<..."]}]
 ;const TRICKS=[
  {"rows":["v.<.<","v>*<^",">^><^"],"start":12},
@@ -492,9 +489,10 @@ function wire(hit,el,board,first){
   hit.addEventListener('pointermove',e=>{if(e.pointerType==='mouse'){const t=board.mode==='play'?at(e):null;if(t!==board.hover){board.hover=t;if(t)play('tick',.12,1.6)}}});hit.addEventListener('pointerleave',()=>{board.hover=null});
 }
 
-/* ---------- the first screen ---------- the whole page is the board's ground, and what pops stays lying on the floor */
+/* ---------- the first screen ---------- the whole page is the board's ground, and what pops stays lying on the floor. Three boards are
+   a taste; after that, their place belongs to the 500 in the game */
 {
-  const el=$('play'),hit=$('set-off'),theme=doc.querySelector('meta[name=theme-color]');let ray=0,at=0,idle=0,tone='',played=false,sink=0;
+  const el=$('play'),hit=$('set-off'),theme=doc.querySelector('meta[name=theme-color]'),more=$('more'),get=doc.querySelector('.poster>.soon,.poster>.badges');let end=null,front=0,frontV=0,ray=0,at=0,idle=0,tone='',played=false,sink=0;
   const pile={u:9,tops:[],
     fit(){const c=this.c=doc.createElement('canvas');c.width=Math.max(1,a.w*a.d);c.height=170*a.d;this.k=c.getContext('2d');this.k.scale(a.d,a.d);this.tops=new Float32Array(Math.ceil(a.w/this.u)+1)},
     take(q){const n=this.tops.length;if(q.x<-20||q.x>a.w+20)return q.y>a.h;let i=clamp(q.x/this.u|0,0,n-1);const base=a.h-15;if(q.vy<0||q.y<base-this.tops[i])return false;
@@ -504,13 +502,15 @@ function wire(hit,el,board,first){
     settle(){if(sink<=0)return;sink--;const k=this.k;k.save();k.setTransform(1,0,0,1,0,0);k.globalCompositeOperation='copy';k.drawImage(this.c,0,Math.round(a.d));k.restore();for(let i=0;i<this.tops.length;i++)this.tops[i]=Math.max(0,this.tops[i]-1)}};
   const board=new Board({zooms:true,per:3,pace:[8,30],most:200,caught:q=>pile.take(q),tick(){if(Math.random()<.3)play('tick',.12,rand(.8,1.3))},
     place(W,H){const r=hit.getBoundingClientRect(),e=el.getBoundingClientRect(),S=Math.max(12,Math.floor(Math.min(r.width/W,r.height/(H+.2),68)));this.wide=Math.min(a.w*.48,Math.max(r.width,r.height)*.62);return[S,r.left-e.left+(r.width-S*W)/2,r.top-e.top+(r.height-S*H)/2]},
-    gone(n){say(`All ${n} popped.`)},done(){pile.drop();at=(at+1)%BOARDS.length;this.least=1.5+.014*BOARDS[at].rows.join('').replace(/\./g,'').length;this.load(BOARDS[at]);idle=0}});
+    gone(n){say(`All ${n} popped.`)},done(){pile.drop();if(++at===BOARDS.length)return finish();this.least=1.5+.014*BOARDS[at].rows.join('').replace(/\./g,'').length;this.load(BOARDS[at]);idle=0}});
   board.least=2.7;
-  const a=act(el,{board,lazy:()=>board.lazy&&sink<1,
-    fit(){pile.fit();if(!board.lv)board.load(BOARDS[at]);board.fit(a.d);board.fx=a.w/2;board.fy=a.h/2},
-    step(dt){board.step(dt);pile.settle();ray+=dt*board.ts*(calm?0:.05+board.heat*1.5);if(board.ready&&!board.hover){idle+=dt;if(idle>(played?5:.6))board.glow=board.lv.glow}else if(board.hover)board.glow=-1},
+  function finish(){const focused=doc.activeElement===hit;hit.hidden=true;more.append(get.cloneNode(true));get.style.visibility='hidden';more.hidden=false;if(focused)more.focus({preventScroll:true});front=calm?1:0;end=[0,0,1];ends();say('500 more levels, in the game.');play('swell',.5,1.6);[0,4,7,12].forEach((s,i)=>play('pluck',.4,2**(s/12),.18+i*.05,.5))}
+  function ends(){const r=more.firstChild.getBoundingClientRect(),e=el.getBoundingClientRect();end=[r.left-e.left+r.width/2,r.top-e.top+r.height/2,Math.min(r.height/3.25,r.width/3.5,230)]}   // where the burst goes
+  const a=act(el,{board,lazy:()=>board.lazy&&sink<1&&!(end&&!calm),
+    fit(){pile.fit();if(end)ends();if(!board.lv)board.load(BOARDS[at]);board.fit(a.d);board.fx=a.w/2;board.fy=a.h/2},
+    step(dt){board.step(dt);pile.settle();if(end){frontV+=((1-front)*260-frontV*14)*dt;front+=frontV*dt}ray+=dt*board.ts*(calm?0:.05+board.heat*1.5);if(board.ready&&!board.hover){idle+=dt;if(idle>(played?5:.6))board.glow=board.lv.glow}else if(board.hover)board.glow=-1},
     draw(){start(a);const c=hot(board.heat),t=css(c),x=board.bx+board.S*board.W/2,y=board.by+board.S*board.H/2,far=Math.hypot(a.w,a.h)*1.2;g.fillStyle=t;g.fillRect(0,0,a.w,a.h);g.fillStyle='rgba(255,255,255,.09)';g.beginPath();for(let i=0;i<14;i++){const b=ray+i*TAU/14;g.moveTo(x,y);g.lineTo(x+Math.cos(b)*far,y+Math.sin(b)*far);g.lineTo(x+Math.cos(b+TAU/28)*far,y+Math.sin(b+TAU/28)*far)}g.fill();
-      if(pile.c)g.drawImage(pile.c,0,a.h-170,a.w,170);board.draw(c);if(board.flash>0){g.fillStyle=`rgba(255,255,255,${board.flash})`;g.fillRect(0,0,a.w,a.h)}
+      if(pile.c)g.drawImage(pile.c,0,a.h-170,a.w,170);board.draw(c);if(end)slam(end[0],end[1],end[2]*Math.max(0,front),'500',-.07+(calm?0:Math.sin(clock*2.4)*.02));if(board.flash>0){g.fillStyle=`rgba(255,255,255,${board.flash})`;g.fillRect(0,0,a.w,a.h)}
       if(t!==tone&&theme){tone=t;theme.content=t}}});
   wire(hit,el,board,()=>{played=true;idle=0});
 }

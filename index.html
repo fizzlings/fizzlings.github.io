@@ -76,6 +76,11 @@ h1{width:clamp(150px,min(46vw,24svh),250px)}h1 svg{display:block;width:100%;heig
   h1{grid-area:2/1;width:clamp(130px,min(26vw,38svh),460px);margin-left:-8px}.poster .shout{grid-area:3/1;font-size:clamp(28px,min(5.7vw,10.5svh),112px)}.poster .soon,.poster .badges{grid-area:4/1;justify-content:start}.poster .soon{margin-top:10px;font-size:clamp(15px,1.45vw,20px)}.table{grid-area:1/2/6/3;min-height:min(300px,72svh)}}
 @media(max-height:540px){#play{min-height:max(340px,100svh)}.poster{padding-block:62px 46px;gap:6px}nav a,.key{min-height:44px}#top{padding-top:10px}#sound{top:10px}}
 
+/* after three boards: where the rest of them are */
+#more{position:absolute;inset:0;display:grid;grid-template:minmax(0,1fr) auto auto/1fr;gap:clamp(8px,1.8svh,20px);justify-items:center;align-items:center;text-align:center;outline:none}#more[hidden]{display:none}
+#more i{grid-area:1/1;width:100%;height:100%}#more .shout{grid-area:2/1;font-size:clamp(23px,min(7.5vw,5svh),60px)}#more .soon,#more .badges{grid-area:3/1;justify-content:center;margin:0 0 5px}
+#more>:not(i){animation:rise .5s .25s cubic-bezier(.2,1.5,.4,1) backwards}@keyframes rise{from{translate:0 24px;opacity:0}}@media(prefers-reduced-motion:reduce){#more>*{animation:none!important}}
+
 /* ten worlds, as a comic strip */
 #worlds{--c:#5b27c4;padding:104px 0 96px}
 .head{max-width:1360px;margin:0 auto 26px;padding:0 var(--side);display:flex;align-items:flex-end;justify-content:space-between;gap:20px}
@@ -139,7 +144,8 @@ html:not(.js) #lamp{display:none}html:not(.js) #soon{height:auto;padding-bottom:
 <div class="poster">
 <h1><span class="vh">Fizzlings</span><svg viewBox="-178 -126 356 252" aria-hidden="true" font-family="'Bowlby One',Impact,sans-serif" stroke-linejoin="round"><path transform="scale(1 .68)" d="M165.5 13.3L134.6 36.5L134.6 64.9L112.3 82.6L113.3 121.3L74.9 117.6L55.7 138.6L27.3 136.7L2.1 166L-23.9 137.4L-52.2 140L-71.9 119.5L-110.3 124.1L-110.2 85.4L-132.9 68.2L-133.6 39.8L-165.1 17.4L-139 -11.1L-144.2 -39.1L-125.6 -60.6L-133.7 -98.4L-95.2 -101.9L-80.2 -126L-52 -129.4L-32.5 -162.8L-1.7 -139.4L25.6 -147.2L48.8 -130.6L85.6 -142.2L92.7 -104.2L118.1 -91.5L124 -63.7L159.1 -47.4L138.7 -14.6Z" fill="#ff5330" stroke="#170b3b" stroke-width="12"/><g transform="translate(-14 -32) rotate(-4)" font-size="76.3" text-anchor="middle"><text y="33.6" fill="#170b3b" stroke="#170b3b" stroke-width="12.2">Fizz</text><text y="27.5" fill="#fff9ee" stroke="#170b3b" stroke-width="12.2" paint-order="stroke">Fizz</text></g><g transform="translate(14 32) rotate(-4)" font-size="76.3" text-anchor="middle"><text y="33.6" fill="#170b3b" stroke="#170b3b" stroke-width="12.2">lings</text><text y="27.5" fill="#ffcf1f" stroke="#170b3b" stroke-width="12.2" paint-order="stroke">lings</text></g></svg></h1>
 <p class="shout"><span class="line"><span id="tap">Tap</span> one.</span> <span class="line">Watch the rest go.</span></p>
-<div class="table"><button id="set-off" class="hit" type="button" hidden>Set off the board</button><noscript><img src="still.webp" width="720" height="666" alt="A board of arrow tiles in the shape of a face"></noscript></div>
+<div class="table"><button id="set-off" class="hit" type="button" hidden>Set off the board</button><noscript><img src="still.webp" width="720" height="666" alt="A board of arrow tiles in the shape of a face"></noscript>
+<div id="more" tabindex="-1" hidden><i></i><p class="shout"><span class="vh">500 </span>more levels,<br>in the game.</p></div></div>
 <p class="soon">Coming soon to iPhone and Android</p>
 </div>
 </section>
@@ -208,6 +214,6 @@ html:not(.js) #lamp{display:none}html:not(.js) #soon{height:auto;padding-bottom:
 
 <footer class="paper"><p>Fizzlings is made by DanGroove.</p></footer>
 <p id="said" class="vh" aria-live="polite"></p>
-<script src="page.js?0960473369" defer></script>
+<script src="page.js?2a98f971c4" defer></script>
 </body>
 </html>
