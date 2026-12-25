@@ -623,24 +623,6 @@ function fizz(k,x,y,T,o){
   el.addEventListener('pointermove',e=>{const r=el.getBoundingClientRect();mouse=[e.clientX-r.left,e.clientY-r.top,clock]},{passive:true});el.addEventListener('pointerdown',e=>{const r=el.getBoundingClientRect();mouse=[e.clientX-r.left,e.clientY-r.top,clock]},{passive:true});
 }
 
-/* ---------- what isn't in it ---------- one shot goes down the list and takes them all out */
-{
-  const el=$('none'),items=all(el,'li'),fx={S:60,stars:[],rings:[],cubes:[]};let dart=null,n=-1,wait=0,shake=0;
-  const spot=i=>{const r=items[i].getBoundingClientRect(),e=el.getBoundingClientRect();return[r.left-e.left+r.width/2,r.top-e.top+r.height/2]};
-  const fire=i=>{const[x,y]=spot(i),[p,q]=i?spot(i-1):[x<a.w/2?a.w+80:-80,y-a.h*.1];dart={x0:p,y0:q,x1:x,y1:y,t:0,d:i?.2:.34};items[i].classList.add('hot');play('whiff',.5,1.3)};
-  function hit(i){const[x,y]=spot(i),S=clamp(a.w*.1,56,130);items[i].classList.remove('hot');items[i].classList.add('done');fx.stars.push({x,y,t:0,d:.22,r:S*1.5,a:rand(0,6),c:'#cfc6e2'});fx.rings.push({x,y,t:0,r:S*3,w:S*.24});shake=1;for(let j=0;j<26;j++){const b=rand(0,TAU),v=rand(160,720);fx.cubes.push({x:x+rand(-1,1)*S,y,vx:Math.cos(b)*v,vy:Math.sin(b)*v-220,r:rand(0,6),vr:rand(-12,12),z:S*rand(.1,.2),v:j%3?0:1+j%4,t:0})}N=4;note(i,.55);play('pop',.6,1+i*.1);play('thump',.7,1);if(i===3)play('boom',.6,1.2)}
-  const a=act(el,{
-    fit(){if(calm){dart=null;n=4;for(const i of items){i.classList.add('done');i.classList.remove('hot')}}},
-    step(dt){
-      if(n<0){const r=el.querySelector('ul').getBoundingClientRect();if(r.top<innerHeight*.52&&r.bottom>0){n=0;wait=.25}}
-      else if(n<4&&!dart&&(wait-=dt)<=0)fire(n);
-      if(dart&&(dart.t+=dt)>=dart.d){hit(n);dart=null;n++;wait=.16}
-      shake=Math.max(0,shake-dt*4);for(const s of fx.stars)s.t+=dt;fx.stars=fx.stars.filter(s=>s.t<s.d);for(const s of fx.rings)s.t+=dt;fx.rings=fx.rings.filter(s=>s.t<.4);for(const q of fx.cubes){q.vy+=1500*dt;q.x+=q.vx*dt;q.y+=q.vy*dt;q.r+=q.vr*dt}fx.cubes=fx.cubes.filter(q=>q.y<a.h+40)},
-    draw(){start(a);const h=clamp(n,0,4)/4,far=Math.hypot(a.w,a.h),x=a.w/2,y=a.h/2,r=calm?.1:clock*.05;g.fillStyle=css(mix([245,64,26],[255,132,0],h));g.fillRect(0,0,a.w,a.h);g.fillStyle='rgba(255,255,255,.09)';g.beginPath();for(let i=0;i<14;i++){const b=r+i*TAU/14;g.moveTo(x,y);g.lineTo(x+Math.cos(b)*far,y+Math.sin(b)*far);g.lineTo(x+Math.cos(b+TAU/28)*far,y+Math.sin(b+TAU/28)*far)}g.fill();
-      if(dart){const u=dart.t/dart.d,X=lerp(dart.x0,dart.x1,u),Y=lerp(dart.y0,dart.y1,u),b=Math.atan2(dart.y1-dart.y0,dart.x1-dart.x0),S=clamp(a.w*.07,44,92);g.save();g.translate(X,Y);g.rotate(b);g.lineCap='round';for(const[w,c]of[[.25,INK],[.14,PAPER]]){g.strokeStyle=c;g.lineWidth=S*w;g.beginPath();g.moveTo(-S*1.5,0);g.lineTo(0,0);g.stroke()}g.fillStyle=SUN;g.strokeStyle=INK;g.lineWidth=S*.05;starPath(g,0,0,S*.36,6,clock*9,.5);g.fill();g.stroke();g.restore()}
-      puffs(fx);for(const q of fx.cubes){g.save();g.translate(q.x,q.y);g.rotate(q.r);g.fillStyle=INK;g.fillRect(-q.z/2-2,-q.z/2-2,q.z+4,q.z+4);g.fillStyle=q.v?BIT[q.v][0]:'#cfc6e2';g.fillRect(-q.z/2,-q.z/2,q.z,q.z);g.restore()}}});
-}
-
 /* ---------- the end of the ride ---------- the game's own home page: a town, a rocket, and you on it */
 {
   const el=$('soon'),go=$('launch'),tally=$('tally'),P=Town.PLACES[9],tile=(k,s,v)=>{if(v===7)return bomb(k,s);block(k,s,v);k.translate(0,-s*.055);k.rotate(ANG[v]);glyph(k,s,false,false)};let town=null,Z=1,s=1,floor=0,line=0,fly=0,off=false,back=0,hop=1.1,hopV=0,sky=[],next=1,gaze=[0,0],aim=[0,0],held=0,seen=false;

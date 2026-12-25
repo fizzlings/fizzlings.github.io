@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Fizzlings: tap one, watch the rest go</title>
-<meta name="description" content="A chain-reaction puzzle game: 500 levels in ten worlds, no ads, nothing to buy and no Wi-Fi needed. Coming soon to iPhone and Android.">
+<meta name="description" content="A chain-reaction puzzle game: 500 levels in ten worlds. Coming soon to iPhone and Android.">
 <link rel="canonical" href="https://fizzlings.github.io/">
 <meta name="theme-color" content="#2438d0">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Fizzlings">
 <meta property="og:title" content="Fizzlings: tap one, watch the rest go">
-<meta property="og:description" content="A chain-reaction puzzle game: 500 levels in ten worlds, no ads, nothing to buy and no Wi-Fi needed. Coming soon to iPhone and Android.">
+<meta property="og:description" content="A chain-reaction puzzle game: 500 levels in ten worlds. Coming soon to iPhone and Android.">
 <meta property="og:url" content="https://fizzlings.github.io/">
 <meta property="og:image" content="https://fizzlings.github.io/share.jpg">
 <meta property="og:image:width" content="1200">
@@ -98,16 +98,6 @@ h1{width:clamp(150px,min(46vw,24svh),250px)}h1 svg{display:block;width:100%;heig
 #cord:focus-visible{outline-color:var(--sun);border-radius:20px}
 #row button{position:absolute;border-radius:22px;font-size:0}
 
-/* what isn't in it */
-#none{--c:#f5401a;padding:clamp(90px,14vw,150px) var(--side) clamp(100px,15vw,170px);overflow-x:clip}
-#none ul{max-width:1240px;margin:0 auto;display:grid;gap:clamp(16px,2.6vw,34px)}
-#none li{position:relative;width:fit-content;font-size:clamp(24px,7.9vw,104px);line-height:1.1;white-space:nowrap}
-#none li:nth-child(1){margin-left:2%;rotate:-2deg}#none li:nth-child(2){margin-left:auto;margin-right:3%;rotate:1.6deg}#none li:nth-child(3){rotate:-1deg}#none li:nth-child(4){margin-left:auto;rotate:2deg}
-#none b{display:none;position:absolute;left:50%;top:50%;translate:-50% -50%;padding:.16em .42em .2em;border:.075em solid var(--ink);border-radius:.26em;background:#cfc6e2;box-shadow:inset 0 -.12em 0 #8e84b4,inset 0 .06em 0 #fff8;color:#4b4070;font:400 .72em/1.15 var(--label);white-space:nowrap}
-.js #none li:not(.done) .shout{opacity:0}.js #none li:not(.done) b{display:block}
-#none li.done .shout{display:block;animation:land .5s cubic-bezier(.2,1.7,.4,1) both}#none li.hot b{animation:shiver .16s linear infinite}
-@keyframes land{from{scale:1.5;opacity:.2}}@keyframes shiver{25%{rotate:-2.4deg}75%{rotate:2.4deg}}
-
 /* the end of the ride */
 #soon{--c:#a01c40;height:clamp(600px,100svh,940px);text-align:center;overflow-x:clip}
 #soon .shout{position:relative;padding:clamp(72px,9.5svh,96px) var(--side) 0;font-size:clamp(23px,7.6vw,66px);pointer-events:none}
@@ -178,17 +168,6 @@ html:not(.js) #lamp{display:none}html:not(.js) #soon{height:auto;padding-bottom:
 <div id="row" role="group" aria-label="Fizzlings"></div>
 </section>
 
-<section id="none" class="jag">
-<canvas class="stage" aria-hidden="true"></canvas>
-<h2 class="vh">What’s not in it</h2>
-<ul>
-<li><b aria-hidden="true">Ads</b><span class="shout">No ads</span></li>
-<li><b aria-hidden="true">Purchases</b><span class="shout">Nothing to buy</span></li>
-<li><b aria-hidden="true">Wi-Fi</b><span class="shout">No Wi-Fi needed</span></li>
-<li><b aria-hidden="true">Your data</b><span class="shout">Nothing collected</span></li>
-</ul>
-</section>
-
 <section id="soon" class="jag">
 <canvas class="stage" aria-hidden="true"></canvas>
 <h2 class="shout"><span class="line">Coming soon to</span> <span class="line">iPhone and Android</span></h2>
@@ -216,7 +195,7 @@ html:not(.js) #lamp{display:none}html:not(.js) #soon{height:auto;padding-bottom:
 <div class="read">
 <h2>Privacy policy</h2>
 <div class="policy">
-<p>Fizzlings doesn’t collect anything about you. It has no accounts, no ads, no trackers and nothing to pay for, and it works without the internet.</p>
+<p>Fizzlings doesn’t collect anything about you. It has no accounts and no trackers, and it works without the internet.</p>
 <p>Your progress, player name and settings are saved on this device. If your phone makes backups, they may be in the backup too. We never see any of it.</p>
 <p>The other players on the weekly leaderboard are computer players, so your name and stars aren’t sent to anyone.</p>
 <p>All of this is the same for players of any age.</p>
@@ -229,6 +208,6 @@ html:not(.js) #lamp{display:none}html:not(.js) #soon{height:auto;padding-bottom:
 
 <footer class="paper"><p>Fizzlings is made by DanGroove.</p></footer>
 <p id="said" class="vh" aria-live="polite"></p>
-<script src="page.js?27c4de6fed" defer></script>
+<script src="page.js?0960473369" defer></script>
 </body>
 </html>
