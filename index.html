@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Fizzlings: tap one, watch the rest go</title>
-<meta name="description" content="A chain-reaction puzzle game: 500 levels in ten worlds. Coming soon to iPhone and Android.">
+<meta name="description" content="A chain-reaction puzzle game: 1,000+ levels in 21 worlds. Coming soon to iPhone and Android.">
 <link rel="canonical" href="https://fizzlings.github.io/">
 <meta name="theme-color" content="#2438d0">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Fizzlings">
 <meta property="og:title" content="Fizzlings: tap one, watch the rest go">
-<meta property="og:description" content="A chain-reaction puzzle game: 500 levels in ten worlds. Coming soon to iPhone and Android.">
+<meta property="og:description" content="A chain-reaction puzzle game: 1,000+ levels in 21 worlds. Coming soon to iPhone and Android.">
 <meta property="og:url" content="https://fizzlings.github.io/">
 <meta property="og:image" content="https://fizzlings.github.io/share.jpg">
 <meta property="og:image:width" content="1200">
@@ -81,7 +81,7 @@ h1{width:clamp(150px,min(46vw,24svh),250px)}h1 svg{display:block;width:100%;heig
 #more i{grid-area:1/1;width:100%;height:100%}#more .shout{grid-area:2/1;font-size:clamp(23px,min(7.5vw,5svh),60px)}#more .soon,#more .badges{grid-area:3/1;justify-content:center;margin:0 0 5px}
 #more>:not(i){animation:rise .5s .25s cubic-bezier(.2,1.5,.4,1) backwards}@keyframes rise{from{translate:0 24px;opacity:0}}@media(prefers-reduced-motion:reduce){#more>*{animation:none!important}}
 
-/* ten worlds, as a comic strip */
+/* the worlds, as a comic strip */
 #worlds{--c:#5b27c4;padding:104px 0 96px}
 .head{max-width:1360px;margin:0 auto 26px;padding:0 var(--side);display:flex;align-items:flex-end;justify-content:space-between;gap:20px}
 .head .shout,#hush{font-size:clamp(30px,min(7.2vw,10svh + 14px),84px)}
@@ -90,7 +90,7 @@ h1{width:clamp(150px,min(46vw,24svh),250px)}h1 svg{display:block;width:100%;heig
 #strip{display:flex;gap:18px;overflow-x:auto;padding:8px max(var(--side),calc((100vw - 1320px)/2)) 24px;scroll-snap-type:x proximity;scroll-padding-inline:max(var(--side),calc((100vw - 1320px)/2));overscroll-behavior-x:contain;scrollbar-width:thin;scrollbar-color:#fff9ee80 #0000}
 .world{position:relative;isolation:isolate;flex:none;width:clamp(258px,76vw,390px);height:clamp(410px,64svh,560px);border:5px solid var(--ink);border-radius:26px;overflow:hidden;scroll-snap-align:start;background:linear-gradient(var(--sky),var(--low) 68%,var(--land) 68%)}
 .world h3{display:flex;align-items:center;justify-content:center;gap:10px;padding:16px 8px 0;font-size:clamp(18px,5.3vw,28px)}
-.world h3 span{flex:none;display:grid;place-items:center;width:1.55em;height:1.55em;border:.13em solid var(--ink);border-radius:50%;background:var(--sun);color:var(--ink);font-size:.68em;line-height:1;text-shadow:none}.world:last-child h3 span{font-size:.6em;width:1.76em;height:1.76em;letter-spacing:-.06em}
+.world h3 span{flex:none;display:grid;place-items:center;min-width:1.55em;padding:0 .28em;height:1.55em;border:.13em solid var(--ink);border-radius:1em;background:var(--sun);color:var(--ink);font-size:.68em;line-height:1;text-shadow:none}.world:last-child h3 span{font-size:.6em;width:1.76em;height:1.76em;letter-spacing:-.06em}
 
 /* lights out */
 #lamp{--c:#0d0830;height:clamp(580px,100svh,900px);overflow-x:clip}
@@ -145,13 +145,13 @@ html:not(.js) #lamp{display:none}html:not(.js) #soon{height:auto;padding-bottom:
 <h1><span class="vh">Fizzlings</span><svg viewBox="-178 -126 356 252" aria-hidden="true" font-family="'Bowlby One',Impact,sans-serif" stroke-linejoin="round"><path transform="scale(1 .68)" d="M165.5 13.3L134.6 36.5L134.6 64.9L112.3 82.6L113.3 121.3L74.9 117.6L55.7 138.6L27.3 136.7L2.1 166L-23.9 137.4L-52.2 140L-71.9 119.5L-110.3 124.1L-110.2 85.4L-132.9 68.2L-133.6 39.8L-165.1 17.4L-139 -11.1L-144.2 -39.1L-125.6 -60.6L-133.7 -98.4L-95.2 -101.9L-80.2 -126L-52 -129.4L-32.5 -162.8L-1.7 -139.4L25.6 -147.2L48.8 -130.6L85.6 -142.2L92.7 -104.2L118.1 -91.5L124 -63.7L159.1 -47.4L138.7 -14.6Z" fill="#ff5330" stroke="#170b3b" stroke-width="12"/><g transform="translate(-14 -32) rotate(-4)" font-size="76.3" text-anchor="middle"><text y="33.6" fill="#170b3b" stroke="#170b3b" stroke-width="12.2">Fizz</text><text y="27.5" fill="#fff9ee" stroke="#170b3b" stroke-width="12.2" paint-order="stroke">Fizz</text></g><g transform="translate(14 32) rotate(-4)" font-size="76.3" text-anchor="middle"><text y="33.6" fill="#170b3b" stroke="#170b3b" stroke-width="12.2">lings</text><text y="27.5" fill="#ffcf1f" stroke="#170b3b" stroke-width="12.2" paint-order="stroke">lings</text></g></svg></h1>
 <p class="shout"><span class="line"><span id="tap">Tap</span> one.</span> <span class="line">Watch the rest go.</span></p>
 <div class="table"><button id="set-off" class="hit" type="button" hidden>Set off the board</button><noscript><img src="still.webp" width="720" height="666" alt="A board of arrow tiles in the shape of a face"></noscript>
-<div id="more" tabindex="-1" hidden><i></i><p class="shout"><span class="vh">500 </span>more levels,<br>in the game.</p></div></div>
+<div id="more" tabindex="-1" hidden><i></i><p class="shout"><span class="vh">1,000+ </span>more levels,<br>in the game.</p></div></div>
 <p class="soon">Coming soon to iPhone and Android</p>
 </div>
 </section>
 
 <section id="worlds" class="jag">
-<div class="head"><h2 class="shout"><span class="line">500 levels.</span> <span class="line">Ten worlds.</span></h2>
+<div class="head"><h2 class="shout"><span class="line">1,000+ levels.</span> <span class="line">21 worlds.</span></h2>
 <div class="arrows" hidden><button type="button" id="back" class="tile" aria-label="Worlds before these"></button><button type="button" id="on" class="tile" aria-label="More worlds"></button></div></div>
 <ol id="strip">
 <li class="world" style="--sky:#2438d0;--low:#58ccff;--land:#2bd990"><canvas class="stage" aria-hidden="true"></canvas><h3 class="shout"><span>1</span>Toy town</h3><p class="vh">Arrows, white tiles and bombs, to get you started.</p><button class="hit" type="button" hidden>Set off the tiles in Toy town</button></li>
@@ -164,6 +164,17 @@ html:not(.js) #lamp{display:none}html:not(.js) #soon{height:auto;padding-bottom:
 <li class="world" style="--sky:#a01c40;--low:#ffb52e;--land:#ff5330"><canvas class="stage" aria-hidden="true"></canvas><h3 class="shout"><span>8</span>Rocket range</h3><p class="vh">Rockets blast along their whole row or column. Only ice stops them.</p><button class="hit" type="button" hidden>Set off the tiles in Rocket range</button></li>
 <li class="world" style="--sky:#1d1440;--low:#6fc3a0;--land:#3b4a63"><canvas class="stage" aria-hidden="true"></canvas><h3 class="shout"><span>9</span>Ghost town</h3><p class="vh">Ghosts pop, and the shot flies on to the next tile.</p><button class="hit" type="button" hidden>Set off the tiles in Ghost town</button></li>
 <li class="world" style="--sky:#2c0c45;--low:#ff5a24;--land:#5a2a55"><canvas class="stage" aria-hidden="true"></canvas><h3 class="shout"><span>10</span>Magnet mountain</h3><p class="vh">Magnets pull in any shot that passes beside them, then fire all four ways.</p><button class="hit" type="button" hidden>Set off the tiles in Magnet mountain</button></li>
+<li class="world" style="--sky:#0b7f78;--low:#d6f7a0;--land:#2f9fdc"><canvas class="stage" aria-hidden="true"></canvas><h3 class="shout"><span>11</span>Frog pond</h3><p class="vh">A frog’s shot hops over the first tile and hits the next one.</p><button class="hit" type="button" hidden>Set off the tiles in Frog pond</button></li>
+<li class="world" style="--sky:#4a3a9a;--low:#ffb38a;--land:#8d93b8"><canvas class="stage" aria-hidden="true"></canvas><h3 class="shout"><span>12</span>Shield wall</h3><p class="vh">A shield stops every shot from its side. Come from another one.</p><button class="hit" type="button" hidden>Set off the tiles in Shield wall</button></li>
+<li class="world" style="--sky:#2f8fe0;--low:#e2f7ff;--land:#7ed957"><canvas class="stage" aria-hidden="true"></canvas><h3 class="shout"><span>13</span>Windy hills</h3><p class="vh">Fans blow every shot the way they point.</p><button class="hit" type="button" hidden>Set off the tiles in Windy hills</button></li>
+<li class="world" style="--sky:#0b1250;--low:#5a66d9;--land:#183f99"><canvas class="stage" aria-hidden="true"></canvas><h3 class="shout"><span>14</span>Star bay</h3><p class="vh">Stars fire out of all four corners.</p><button class="hit" type="button" hidden>Set off the tiles in Star bay</button></li>
+<li class="world" style="--sky:#1d1140;--low:#d98032;--land:#8f5c2c"><canvas class="stage" aria-hidden="true"></canvas><h3 class="shout"><span>15</span>Treasure cave</h3><p class="vh">Pop a key, and the tiles locked in its colour open.</p><button class="hit" type="button" hidden>Set off the tiles in Treasure cave</button></li>
+<li class="world" style="--sky:#ff6f3d;--low:#ffe6b8;--land:#e9a05a"><canvas class="stage" aria-hidden="true"></canvas><h3 class="shout"><span>16</span>Echo canyon</h3><p class="vh">Echoes fire twice, one shot after the other.</p><button class="hit" type="button" hidden>Set off the tiles in Echo canyon</button></li>
+<li class="world" style="--sky:#069fbe;--low:#ccfff2;--land:#ffe08a"><canvas class="stage" aria-hidden="true"></canvas><h3 class="shout"><span>17</span>Parrot island</h3><p class="vh">A parrot does whatever the tile that hit it did.</p><button class="hit" type="button" hidden>Set off the tiles in Parrot island</button></li>
+<li class="world" style="--sky:#6a8f3c;--low:#fbf0b2;--land:#a3bf4f"><canvas class="stage" aria-hidden="true"></canvas><h3 class="shout"><span>18</span>Catapult camp</h3><p class="vh">Catapults throw a bomb three tiles ahead, over everything.</p><button class="hit" type="button" hidden>Set off the tiles in Catapult camp</button></li>
+<li class="world" style="--sky:#2c4a80;--low:#ffc3cf;--land:#c98f6a"><canvas class="stage" aria-hidden="true"></canvas><h3 class="shout"><span>19</span>Clock town</h3><p class="vh">Clockwork arrows turn a quarter after every {tap}.</p><button class="hit" type="button" hidden>Set off the tiles in Clock town</button></li>
+<li class="world" style="--sky:#7a4be0;--low:#ffd9f3;--land:#fff6e2"><canvas class="stage" aria-hidden="true"></canvas><h3 class="shout"><span>20</span>Paint town</h3><p class="vh">Paint makes every arrow around it point its own way.</p><button class="hit" type="button" hidden>Set off the tiles in Paint town</button></li>
+<li class="world" style="--sky:#141d66;--low:#ff9ad1;--land:#ffb62e"><canvas class="stage" aria-hidden="true"></canvas><h3 class="shout"><span>21</span>Round the world</h3><p class="vh">A shot that flies out on one side comes back in on the other.</p><button class="hit" type="button" hidden>Set off the tiles in Round the world</button></li>
 </ol>
 </section>
 
@@ -189,10 +200,10 @@ html:not(.js) #lamp{display:none}html:not(.js) #soon{height:auto;padding-bottom:
 <div><h3>How do I play?</h3><p>Tap a tile. It fires where its arrow points, and whatever it hits fires too. Clear every tile before you run out of taps. There’s more in Settings, under How to play.</p></div>
 <div><h3>I’m out of lives. Now what?</h3><p>One grows back every 20 minutes, up to five, or eight with the gold pass. You can also fill up with coins. Levels 1 to 20 and the free wins never cost a life.</p></div>
 <div><h3>How do I turn off the music or the buzzing?</h3><p>Tap the cog at the top of the home page. Sound effects, music and vibration each have their own switch, and there’s a volume slider.</p></div>
-<div><h3>I’m getting a new phone. Will I lose my progress?</h3><p>Not if your phone backs up its apps and you restore that backup on the new one. The game has no account, so there’s no other way to move it. What you’ve bought comes along by itself, as long as you use the same Apple or Google account.</p></div>
+<div><h3>I’m getting a new phone. Will I lose my progress?</h3><p>Not if your phone backs up its apps and you restore that backup on the new one. The game has no account, so there’s no other way to move it. No forced ads and the gold pass come along by themselves, as long as you use the same Apple or Google account. Coins are part of your progress.</p></div>
 <div><h3>When are there ads, and can I turn them off?</h3><p>There are none between the first 50 levels. After that one comes every 10 levels, unless you have No forced ads or this season’s gold pass. The others only play when you ask for one, to get a life, another tap or double coins.</p></div>
-<div><h3>I paid for something and it isn’t there.</h3><p>Check that you’re online and open the game again. If that doesn’t help, press Restore purchases at the bottom of the shop. Still nothing? Write to us.</p></div>
-<div><h3>Can I start again from level 1?</h3><p>Yes. It’s at the bottom of Settings. It erases your progress and your player name, and it can’t be undone. What you’ve paid for stays, and so do your sound and vibration settings.</p></div>
+<div><h3>I paid for something and it isn’t there.</h3><p>Check that you’re online and open the game again. If that doesn’t help, press Restore purchases at the bottom of the shop. Coins you bought arrive as soon as the game is open and online. Still nothing? Write to us.</p></div>
+<div><h3>Can I start again from level 1?</h3><p>Yes. It’s at the bottom of Settings. It erases your progress, your coins and your player name, and it can’t be undone. No forced ads and the gold pass stay if you’ve bought them, and so do your sound and vibration settings.</p></div>
 <div><h3>Who are the other players on the leaderboard?</h3><p>Computer players. They get new scores every week.</p></div>
 <div><h3>Something else?</h3><p>Write to the address above. Say which phone you have and which level you’re on, if it’s about one.</p></div>
 </div></div>
@@ -203,13 +214,14 @@ html:not(.js) #lamp{display:none}html:not(.js) #soon{height:auto;padding-bottom:
 <div class="read">
 <h2>Privacy policy</h2>
 <div class="policy">
-<p>Fizzlings has no accounts, and we don’t collect anything about you ourselves. Your progress, player name and settings are saved on this device. If your phone makes backups, they may be in the backup too. We never see any of it.</p>
+<p>Fizzlings has no accounts. Your progress, player name and settings are saved on this device. If your phone makes backups, they may be in the backup too. We never see any of it.</p>
 <p>The other players on the weekly leaderboard are computer players, so your name and stars aren’t sent to anyone.</p>
+<p>Counting along: to build better levels, the game counts which levels are begun, won and missed, which ads and offers are used, and whether someone plays again on a later day. When you put the game away, it sends these counts, and they’re added to everybody else’s. There’s no name in them and no ID, only the counts, the version of the game, whether it’s an iPhone or an Android phone, and the day you started playing. The sums are kept with Cloudflare. Your internet address is needed to deliver the message, and isn’t kept. In Europe and the UK the game asks you first. Everywhere, you can turn it off in Settings, under Count along.</p>
 <p>Ads: from level 21 on, Fizzlings can show ads from Google AdMob. To choose ads, count them and catch fraud, Google’s ad service collects your device’s ad identifier, its internet address (which tells roughly where you are), which ads you see and tap, and technical details such as starts and crashes. Google may share this with the companies that place the ads. This page explains how Google uses it: <a href="https://policies.google.com/technologies/partner-sites" rel="noopener">policies.google.com/technologies/partner-sites</a></p>
 <p>In Europe and some other places you’re asked before the first ad, and you can change your answer in Settings, under Ad choices. On an iPhone, Apple also asks whether the ad service may track you across other apps. Whatever you answer, the game stays the same. You can reset or delete the ad identifier in your phone’s own settings.</p>
 <p>Purchases: Apple or Google takes the payment, and we never see your card details. The game keeps the store’s number for each purchase on this device, so it can hand over what you bought.</p>
 <p>Fizzlings isn’t aimed at children under 13.</p>
-<p>To erase your progress and player name, choose “Start over from level 1” in Settings. What you’ve paid for stays, and so do your sound and vibration settings. Deleting the app erases everything it has saved on this device.</p>
+<p>To erase your progress and player name, choose “Start over from level 1” in Settings. No forced ads and the gold pass stay if you’ve bought them, and so do your sound and vibration settings. Deleting the app erases everything it has saved on this device.</p>
 <p>Questions about any of this? Write to <a href="mailto:fizzlingsgame@gmail.com">fizzlingsgame@gmail.com</a>.</p>
 <p class="small">Last changed on 25 December 2026.</p></div>
 </div>
@@ -221,8 +233,8 @@ html:not(.js) #lamp{display:none}html:not(.js) #soon{height:auto;padding-bottom:
 <div class="policy">
 <p>Fizzlings is made by DanGroove. The maker’s full name and address are on the game’s page in the app store. For anything at all, write to <a href="mailto:fizzlingsgame@gmail.com">fizzlingsgame@gmail.com</a>.</p>
 <p>The game is free to play, and you can play it on any device of yours. Please don’t copy it, sell it or change it.</p>
-<p>Two things can be bought with real money, and you don’t need either of them to play. No forced ads is bought once and stays yours. The gold pass lasts until the season ends. The game shows that date before you buy, and the pass doesn’t renew by itself. The store shows the price and takes the payment.</p>
-<p>What you buy is there as soon as the payment has gone through. If it isn’t, press Restore purchases at the bottom of the shop, or write to us. If you want your money back, ask the store where you paid, Apple or Google.</p>
+<p>Some things can be bought with real money, and you don’t need any of them to play. No forced ads is bought once and stays yours. The gold pass lasts until the season ends. The game shows that date before you buy, and the pass doesn’t renew by itself. Coin packs, the starter box and the rescue pack go straight into the game you buy them in, and stay there. The store shows the price and takes the payment.</p>
+<p>What you buy is there as soon as the payment has gone through. If it isn’t, open the shop again, press Restore purchases at the bottom of it, or write to us. Restoring brings back No forced ads and the gold pass, but not coins and powerups. If you want your money back, ask the store where you paid, Apple or Google.</p>
 <p>Coins, powerups and looks belong to the game. They aren’t worth money, and they can’t be sold or moved to another account.</p>
 <p>New versions can change levels, events and what things cost in coins. The game runs on your device and doesn’t need a server of ours.</p>
 <p>We fix what’s broken as well as we can, but we can’t promise that the game runs without a mistake on every device. Nothing on this page takes away rights you have under the law where you live.</p>
@@ -234,6 +246,6 @@ html:not(.js) #lamp{display:none}html:not(.js) #soon{height:auto;padding-bottom:
 
 <footer class="paper"><p>Fizzlings is made by DanGroove.</p></footer>
 <p id="said" class="vh" aria-live="polite"></p>
-<script src="page.js?2a98f971c4" defer></script>
+<script src="page.js?4de662923d" defer></script>
 </body>
 </html>
