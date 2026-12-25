@@ -2,52 +2,233 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Fizzlings: help and privacy</title>
-<meta name="description" content="Help and the privacy policy for Fizzlings, a chain-reaction puzzle game for phones and tablets.">
-<link rel="icon" href="icon.png">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Fizzlings: tap one, watch the rest go</title>
+<meta name="description" content="A chain-reaction puzzle game: 500 levels in ten worlds, no ads, nothing to buy and no Wi-Fi needed. Coming soon to iPhone and Android.">
+<link rel="canonical" href="https://fizzlings.github.io/">
+<meta name="theme-color" content="#2438d0">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Fizzlings">
+<meta property="og:title" content="Fizzlings: tap one, watch the rest go">
+<meta property="og:description" content="A chain-reaction puzzle game: 500 levels in ten worlds, no ads, nothing to buy and no Wi-Fi needed. Coming soon to iPhone and Android.">
+<meta property="og:url" content="https://fizzlings.github.io/">
+<meta property="og:image" content="https://fizzlings.github.io/share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="The Fizzlings logo next to a board of arrow tiles going off in a chain">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="icon-48.png" sizes="48x48" type="image/png">
+<link rel="icon" href="icon.png" sizes="256x256" type="image/png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="preload" href="fonts/bowlby-one-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/barlow-semi-condensed-600.woff2" as="font" type="font/woff2" crossorigin>
+<script>document.documentElement.className='js'</script>
 <style>
 @font-face{font-family:"Bowlby One";src:url(fonts/bowlby-one-400.woff2) format("woff2");font-display:swap}
 @font-face{font-family:"Barlow Semi Condensed";font-weight:600;src:url(fonts/barlow-semi-condensed-600.woff2) format("woff2");font-display:swap}
 @font-face{font-family:"Barlow Semi Condensed";font-weight:700;src:url(fonts/barlow-semi-condensed-700.woff2) format("woff2");font-display:swap}
-:root{color-scheme:light;--ink:#170b3b;--paper:#fff9ee;--sun:#ffcf1f}
+:root{color-scheme:light;--ink:#170b3b;--paper:#fff9ee;--sun:#ffcf1f;--red:#ff5330;--label:"Bowlby One",Impact,"Arial Black",sans-serif;--ring:-0.085em 0em var(--ink),-0.084em -0.011em var(--ink),-0.082em -0.022em var(--ink),-0.079em -0.033em var(--ink),-0.074em -0.042em var(--ink),-0.067em -0.052em var(--ink),-0.06em -0.06em var(--ink),-0.052em -0.067em var(--ink),-0.043em -0.074em var(--ink),-0.033em -0.079em var(--ink),-0.022em -0.082em var(--ink),-0.011em -0.084em var(--ink),0em -0.085em var(--ink),0.011em -0.084em var(--ink),0.022em -0.082em var(--ink),0.033em -0.079em var(--ink),0.042em -0.074em var(--ink),0.052em -0.067em var(--ink),0.06em -0.06em var(--ink),0.067em -0.052em var(--ink),0.074em -0.042em var(--ink),0.079em -0.033em var(--ink),0.082em -0.022em var(--ink),0.084em -0.011em var(--ink),0.085em 0em var(--ink),0.085em 0.075em var(--ink),0.084em 0.086em var(--ink),0.082em 0.097em var(--ink),0.079em 0.108em var(--ink),0.074em 0.117em var(--ink),0.067em 0.127em var(--ink),0.06em 0.135em var(--ink),0.052em 0.142em var(--ink),0.043em 0.149em var(--ink),0.033em 0.154em var(--ink),0.022em 0.157em var(--ink),0.011em 0.159em var(--ink),0em 0.16em var(--ink),-0.011em 0.159em var(--ink),-0.022em 0.157em var(--ink),-0.033em 0.154em var(--ink),-0.043em 0.149em var(--ink),-0.052em 0.142em var(--ink),-0.06em 0.135em var(--ink),-0.067em 0.127em var(--ink),-0.074em 0.117em var(--ink),-0.079em 0.108em var(--ink),-0.082em 0.097em var(--ink),-0.084em 0.086em var(--ink),-0.085em 0.075em var(--ink);--side:max(20px,env(safe-area-inset-left,0px),env(safe-area-inset-right,0px));
+  --teeth:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='264' height='36'%3E%3Cpath d='M0 22L15 5L36 25L60 9L77 27L104 2L126 23L152 10L166 26L193 5L217 24L240 8L264 22V36H0z'/%3E%3C/svg%3E")}
 *{box-sizing:border-box}
-body{margin:0;background:#2438d0;color:var(--ink);font:600 18px/1.5 "Barlow Semi Condensed","Arial Narrow",sans-serif}
-header{position:relative;isolation:isolate;padding:40px 20px 92px;text-align:center;color:var(--paper)}
-header::before{content:"";position:absolute;inset:0;z-index:-1;background:repeating-conic-gradient(from 4deg at 50% 60%,#ffffff17 0 10deg,#0000 0 20deg);-webkit-mask:linear-gradient(#000 45%,#0000);mask:linear-gradient(#000 45%,#0000)}
-header img{width:112px;height:112px;border:4px solid var(--ink);border-radius:27px;box-shadow:0 6px 0 var(--ink)}
-h1,h2,h3{font-family:"Bowlby One",Impact,sans-serif;font-weight:400;line-height:1.1;text-wrap:balance;margin:0}
-h1{margin-top:20px;font-size:clamp(32px,8vw,46px)}
-nav{display:flex;justify-content:center;flex-wrap:wrap;gap:12px;margin-top:20px}
-nav a{min-height:48px;display:grid;place-items:center;padding:0 20px;border:3px solid var(--ink);border-radius:15px;background:var(--sun);color:var(--ink);box-shadow:0 5px 0 var(--ink);font:400 17px/1 "Bowlby One",Impact,sans-serif;text-decoration:none}
-main{max-width:720px;margin:-52px auto 0;padding:0 16px 56px;display:grid;gap:26px;position:relative}
-section{padding:26px clamp(18px,5vw,34px) 28px;background:var(--paper);border:4px solid var(--ink);border-radius:24px;box-shadow:0 8px 0 var(--ink);scroll-margin-top:20px}
-h2{font-size:28px;margin-bottom:16px}
-h3{font-size:18px;margin:22px 0 5px}
-p{margin:0 0 12px;max-width:62ch}p:last-child{margin-bottom:0}
-a{color:#2438d0;text-underline-offset:3px}a:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
-.small{font-size:16px;color:#54497a}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{margin:0;background:linear-gradient(#2438d0 50%,var(--paper) 50%) #2438d0;color:var(--ink);font:600 19px/1.5 "Barlow Semi Condensed","Arial Narrow",sans-serif;-webkit-tap-highlight-color:transparent;overflow-x:hidden;overflow-x:clip}
+h1,h2,h3,p,ul,ol{margin:0;padding:0;font-weight:inherit}ul,ol{list-style:none}
+h2,h3{font-family:var(--label);font-weight:400;line-height:1.08;text-wrap:balance}
+button{font:inherit;color:inherit;border:0;padding:0;background:none;cursor:pointer;touch-action:manipulation}
+a{color:inherit}
+[hidden]{display:none!important}
+.vh{position:absolute!important;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.skip{position:absolute;left:12px;top:-80px;z-index:20;padding:12px 18px;background:var(--paper);border:3px solid var(--ink);border-radius:14px;font:400 16px/1.2 var(--label)}.skip:focus{top:12px}
+:focus-visible{outline:4px solid var(--ink);outline-offset:3px;box-shadow:0 0 0 3px var(--paper)}
+.hit{position:absolute;inset:0;width:100%;height:100%;font-size:0;border-radius:26px;-webkit-user-select:none;user-select:none}.hit:focus-visible,#row button:focus-visible{outline:5px solid var(--sun);outline-offset:-9px;box-shadow:inset 0 0 0 4px var(--ink)}
+
+/* the game's lettering: cream, with a thick line of ink around it and a bit of depth below */
+.shout{font-family:var(--label);font-weight:400;line-height:1.1;color:var(--paper);text-shadow:var(--ring);letter-spacing:-.005em;text-wrap:balance}
+.line{display:block}
+
+/* every part bursts into the one above it */
+section{position:relative;isolation:isolate}
+.stage{position:absolute;inset:0;width:100%;height:100%;display:block;z-index:-1;pointer-events:none}
+.jag{--c:var(--paper);margin-top:-34px}
+.jag::before,.jag::after{content:"";position:absolute;inset:0;z-index:-2;background:var(--c)}.jag::after{top:-7px;bottom:auto;height:60px;z-index:-3;background:var(--ink)}
+.jag::before,.jag::after,.jag>.stage{-webkit-mask:var(--teeth) 0 0/264px 36px repeat-x,linear-gradient(#000 0 0) 0 35px/100% 100% no-repeat;mask:var(--teeth) 0 0/264px 36px repeat-x,linear-gradient(#000 0 0) 0 35px/100% 100% no-repeat}
+
+/* the top corners */
+#top{position:absolute;inset:0 0 auto;z-index:6;padding:14px var(--side);display:flex;justify-content:flex-end}
+nav{display:flex;gap:10px}
+nav a,.key{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 17px;border:3px solid var(--ink);border-radius:15px;background:var(--paper);box-shadow:0 5px 0 var(--ink);font:400 15px/1 var(--label);text-decoration:none}
+nav a:active,.key:active{transform:translateY(4px);box-shadow:0 1px 0 var(--ink)}
+#sound{position:fixed;top:14px;left:var(--side);z-index:9;padding:0 15px 0 11px;transition:opacity .2s,visibility .2s}#sound.away{opacity:0;visibility:hidden}#sound svg{width:26px;height:26px;fill:var(--ink);stroke:var(--ink);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}#sound .on,#sound .off{fill:none;stroke-width:2.6}
+@media(max-width:379px){#sound{padding:0 9px}#sound span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}nav a{padding:0 13px}}
+#sound .on,#sound[aria-pressed=true] .off{display:none}#sound[aria-pressed=true] .on{display:inline}#sound[aria-pressed=true]{background:var(--sun)}
+
+/* first screen: the board is the poster */
+#play{display:grid;min-height:max(600px,100svh);background:repeating-conic-gradient(from 4deg at 50% 62%,#ffffff17 0 12.857deg,#0000 0 25.714deg),#2438d0;overflow:hidden}
+.js #play{background:#2438d0}
+.poster{width:100%;max-width:max(1360px,84vw);margin:0 auto;padding:78px var(--side) 74px;display:grid;grid-template-rows:auto auto minmax(250px,1fr) auto;justify-items:center;text-align:center;gap:10px}
+h1{width:clamp(150px,min(46vw,24svh),250px)}h1 svg{display:block;width:100%;height:auto;overflow:visible}
+.poster .shout{font-size:clamp(23px,min(7.5vw,5svh),46px)}
+.table{position:relative;width:100%;align-self:stretch}.table img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.soon{padding:10px 18px 11px;border:3px solid var(--ink);border-radius:15px;background:var(--paper);font:400 clamp(12.5px,3.55vw,18px)/1.2 var(--label);text-wrap:balance;box-shadow:0 5px 0 var(--ink)}
+.badges{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;align-items:center}.badges a{display:block}.badges img{display:block;height:54px;width:auto}
+@media(min-width:900px),(min-width:620px) and (max-height:540px){
+  .poster{grid-template:1fr auto auto auto 1fr/minmax(0,.92fr) minmax(0,1.08fr);column-gap:3vw;justify-items:start;text-align:left;padding-block:70px 66px}
+  h1{grid-area:2/1;width:clamp(130px,min(26vw,38svh),460px);margin-left:-8px}.poster .shout{grid-area:3/1;font-size:clamp(28px,min(5.7vw,10.5svh),112px)}.poster .soon,.poster .badges{grid-area:4/1;justify-content:start}.poster .soon{margin-top:10px;font-size:clamp(15px,1.45vw,20px)}.table{grid-area:1/2/6/3;min-height:min(300px,72svh)}}
+@media(max-height:540px){#play{min-height:max(340px,100svh)}.poster{padding-block:62px 46px;gap:6px}nav a,.key{min-height:44px}#top{padding-top:10px}#sound{top:10px}}
+
+/* ten worlds, as a comic strip */
+#worlds{--c:#5b27c4;padding:104px 0 96px}
+.head{max-width:1360px;margin:0 auto 26px;padding:0 var(--side);display:flex;align-items:flex-end;justify-content:space-between;gap:20px}
+.head .shout,#hush{font-size:clamp(30px,min(7.2vw,10svh + 14px),84px)}
+.arrows{display:flex;gap:10px;flex:none}.tile{width:62px;height:62px;border-radius:16px;background:center/100% no-repeat}.tile:active{transform:scale(.9)}.tile:disabled{opacity:.35;cursor:default}
+@media(max-width:699px),(hover:none){.arrows{display:none}}   /* fingers don't need them */
+#strip{display:flex;gap:18px;overflow-x:auto;padding:8px max(var(--side),calc((100vw - 1320px)/2)) 24px;scroll-snap-type:x proximity;scroll-padding-inline:max(var(--side),calc((100vw - 1320px)/2));overscroll-behavior-x:contain;scrollbar-width:thin;scrollbar-color:#fff9ee80 #0000}
+.world{position:relative;isolation:isolate;flex:none;width:clamp(258px,76vw,390px);height:clamp(410px,64svh,560px);border:5px solid var(--ink);border-radius:26px;overflow:hidden;scroll-snap-align:start;background:linear-gradient(var(--sky),var(--low) 68%,var(--land) 68%)}
+.world h3{display:flex;align-items:center;justify-content:center;gap:10px;padding:16px 8px 0;font-size:clamp(18px,5.3vw,28px)}
+.world h3 span{flex:none;display:grid;place-items:center;width:1.55em;height:1.55em;border:.13em solid var(--ink);border-radius:50%;background:var(--sun);color:var(--ink);font-size:.68em;line-height:1;text-shadow:none}.world:last-child h3 span{font-size:.6em;width:1.76em;height:1.76em;letter-spacing:-.06em}
+
+/* lights out */
+#lamp{--c:#0d0830;height:clamp(580px,100svh,900px);overflow-x:clip}
+#hush{position:absolute;left:var(--side);right:var(--side);top:clamp(218px,33%,310px);text-align:center;pointer-events:none}
+#cord{position:absolute;left:50%;top:0;width:clamp(170px,24svh,220px);margin-left:calc(clamp(170px,24svh,220px)/-2)}
+#cord svg{display:block;width:100%;overflow:visible;stroke:var(--ink);stroke-width:7;stroke-linejoin:round;stroke-linecap:round}
+#cord .wire,#cord .string{fill:none;stroke-width:13}#cord .string{stroke:#e9b872;stroke-width:6}#cord rect{fill:var(--sun)}#cord .shade{fill:#a62a16}#cord .bulb{fill:#4a3f74}#cord .shine{fill:none;stroke:#fff9ee73;stroke-width:6}
+#cord .pull{transition:transform .5s cubic-bezier(.2,2.2,.4,1)}#cord:active .pull{transform:translateY(22px);transition-duration:.06s}
+#cord[aria-pressed=true] .shade{fill:var(--red)}#cord[aria-pressed=true] .bulb{fill:#fff3b8}
+#cord:focus-visible{outline-color:var(--sun);border-radius:20px}
+#row button{position:absolute;border-radius:22px;font-size:0}
+
+/* what isn't in it */
+#none{--c:#f5401a;padding:clamp(90px,14vw,150px) var(--side) clamp(100px,15vw,170px);overflow-x:clip}
+#none ul{max-width:1240px;margin:0 auto;display:grid;gap:clamp(16px,2.6vw,34px)}
+#none li{position:relative;width:fit-content;font-size:clamp(24px,7.9vw,104px);line-height:1.1;white-space:nowrap}
+#none li:nth-child(1){margin-left:2%;rotate:-2deg}#none li:nth-child(2){margin-left:auto;margin-right:3%;rotate:1.6deg}#none li:nth-child(3){rotate:-1deg}#none li:nth-child(4){margin-left:auto;rotate:2deg}
+#none b{display:none;position:absolute;left:50%;top:50%;translate:-50% -50%;padding:.16em .42em .2em;border:.075em solid var(--ink);border-radius:.26em;background:#cfc6e2;box-shadow:inset 0 -.12em 0 #8e84b4,inset 0 .06em 0 #fff8;color:#4b4070;font:400 .72em/1.15 var(--label);white-space:nowrap}
+.js #none li:not(.done) .shout{opacity:0}.js #none li:not(.done) b{display:block}
+#none li.done .shout{display:block;animation:land .5s cubic-bezier(.2,1.7,.4,1) both}#none li.hot b{animation:shiver .16s linear infinite}
+@keyframes land{from{scale:1.5;opacity:.2}}@keyframes shiver{25%{rotate:-2.4deg}75%{rotate:2.4deg}}
+
+/* the end of the ride */
+#soon{--c:#a01c40;height:clamp(600px,100svh,940px);text-align:center;overflow-x:clip}
+#soon .shout{position:relative;padding:clamp(72px,9.5svh,96px) var(--side) 0;font-size:clamp(23px,7.6vw,66px);pointer-events:none}
+@media(min-width:900px){#soon .shout{font-size:min(4.4vw,66px)}#soon .line{display:inline}}
+#soon .badges{position:relative;margin-top:16px;z-index:1}
+#tally{position:relative;display:inline-block;margin-top:14px;padding:5px 15px 6px;border:3px solid var(--ink);border-radius:13px;background:var(--sun);font:400 clamp(13px,3.5vw,18px)/1.25 var(--label);pointer-events:none}
+#launch{inset:34% 0 0;height:66%}
+
+/* the small print, which isn't small */
+.paper{--c:var(--paper);background:var(--paper)}.jag.paper{background:none}
+.read{max-width:1240px;margin:0 auto;padding:clamp(92px,12vw,130px) var(--side) 0;display:grid;gap:22px clamp(30px,6vw,90px)}
+#privacy .read{padding-top:clamp(56px,8vw,96px)}
+.read h2{font-size:clamp(38px,6vw,64px)}
+.faq{display:grid;gap:26px clamp(28px,4vw,56px)}.faq h3{font-size:20px;line-height:1.2;margin-bottom:7px}
+.read p{max-width:62ch}.policy p+p{margin-top:14px}.policy p:first-child{font-size:clamp(23px,2.6vw,29px);line-height:1.35}
+.mail{margin-bottom:clamp(34px,4vw,46px)}.mail a{display:inline-block;margin-top:8px;padding:12px 18px 14px;border:3px solid var(--ink);border-radius:15px;background:var(--sun);box-shadow:0 5px 0 var(--ink);font:400 clamp(16px,4.7vw,24px)/1.1 var(--label);text-decoration:none;overflow-wrap:anywhere}
+.mail a:active{transform:translateY(4px);box-shadow:0 1px 0 var(--ink)}
+.policy a,.faq p a{color:#2438d0;text-underline-offset:3px}.small{font-size:17px;color:#54497a}
+@media(min-width:700px){.faq{grid-template-columns:1fr 1fr}}
+@media(min-width:1000px){.read{grid-template-columns:minmax(0,.62fr) minmax(0,1.38fr)}.read h2{position:sticky;top:30px;align-self:start}}
+#help,#privacy{scroll-margin-top:0}
+footer{position:relative;box-shadow:0 3px 0 var(--paper);padding:clamp(56px,8vw,90px) var(--side) 34px;text-align:center;overflow:hidden}
+@media(max-width:699px){footer{text-align:left;padding-right:128px}}
+#nap{position:absolute;isolation:isolate;right:max(14px,calc(50vw - 640px));bottom:0;width:104px;height:118px}#nap canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+/* without JavaScript there is nothing to set off, so the scenes that need it make way */
+html:not(.js) #lamp{display:none}html:not(.js) #soon{height:auto;padding-bottom:120px}html:not(.js) .world{height:230px}html:not(.js) footer{padding-bottom:60px}
 </style>
 </head>
 <body>
-<header><img src="icon.png" alt=""><h1>Fizzlings</h1><nav aria-label="On this page"><a href="#help">Help</a><a href="#privacy">Privacy</a></nav></header>
+<a class="skip" href="#help">Skip to help and privacy</a>
+<header id="top">
+<button id="sound" class="key" type="button" aria-pressed="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9.500v5h3.600L12 19V5L6.600 9.500z"/><path class="on" d="M15.500 8.600a5 5 0 0 1 0 6.800M18.200 6a8.700 8.700 0 0 1 0 12"/><path class="off" d="M16 9.500l5 5M21 9.500l-5 5"/></svg><span>Sound</span></button>
+<nav aria-label="Help and privacy"><a href="#help">Help</a><a href="#privacy">Privacy</a></nav>
+</header>
 <main>
-<section id="help"><h2>Help</h2>
-<h3>How do I play?</h3><p>Tap a tile. It fires where its arrow points, and whatever it hits fires too. Clear every tile before you run out of taps. There’s more in Settings, under How to play.</p>
-<h3>I’m out of lives. Now what?</h3><p>One grows back every 20 minutes, up to five, or eight with the gold pass. You can also fill up with coins. Levels 1 to 20 and the free wins never cost a life.</p>
-<h3>How do I turn off the music or the buzzing?</h3><p>Tap the cog at the top of the home page. Sound effects, music and vibration each have their own switch, and there’s a volume slider.</p>
-<h3>I’m getting a new phone. Will I lose my progress?</h3><p>Not if your phone backs up its apps and you restore that backup on the new one. The game has no account, so there’s no other way to move it.</p>
-<h3>Can I start again from level 1?</h3><p>Yes. It’s at the bottom of Settings. It wipes everything, and it can’t be undone.</p>
-<h3>Who are the other players on the leaderboard?</h3><p>Computer players. They get new scores every week.</p>
-<h3>Something else?</h3><p>Write to <a href="mailto:fizzlingsgame@gmail.com">fizzlingsgame@gmail.com</a>. Say which phone you have and which level you’re on, if it’s about one.</p></section>
-<section id="privacy"><h2>Privacy policy</h2>
+
+<section id="play">
+<canvas class="stage" aria-hidden="true"></canvas>
+<div class="poster">
+<h1><span class="vh">Fizzlings</span><svg viewBox="-178 -126 356 252" aria-hidden="true" font-family="'Bowlby One',Impact,sans-serif" stroke-linejoin="round"><path transform="scale(1 .68)" d="M165.5 13.3L134.6 36.5L134.6 64.9L112.3 82.6L113.3 121.3L74.9 117.6L55.7 138.6L27.3 136.7L2.1 166L-23.9 137.4L-52.2 140L-71.9 119.5L-110.3 124.1L-110.2 85.4L-132.9 68.2L-133.6 39.8L-165.1 17.4L-139 -11.1L-144.2 -39.1L-125.6 -60.6L-133.7 -98.4L-95.2 -101.9L-80.2 -126L-52 -129.4L-32.5 -162.8L-1.7 -139.4L25.6 -147.2L48.8 -130.6L85.6 -142.2L92.7 -104.2L118.1 -91.5L124 -63.7L159.1 -47.4L138.7 -14.6Z" fill="#ff5330" stroke="#170b3b" stroke-width="12"/><g transform="translate(-14 -32) rotate(-4)" font-size="76.3" text-anchor="middle"><text y="33.6" fill="#170b3b" stroke="#170b3b" stroke-width="12.2">Fizz</text><text y="27.5" fill="#fff9ee" stroke="#170b3b" stroke-width="12.2" paint-order="stroke">Fizz</text></g><g transform="translate(14 32) rotate(-4)" font-size="76.3" text-anchor="middle"><text y="33.6" fill="#170b3b" stroke="#170b3b" stroke-width="12.2">lings</text><text y="27.5" fill="#ffcf1f" stroke="#170b3b" stroke-width="12.2" paint-order="stroke">lings</text></g></svg></h1>
+<p class="shout"><span class="line"><span id="tap">Tap</span> one.</span> <span class="line">Watch the rest go.</span></p>
+<div class="table"><button id="set-off" class="hit" type="button" hidden>Set off the board</button><noscript><img src="still.webp" width="720" height="666" alt="A board of arrow tiles in the shape of a face"></noscript></div>
+<p class="soon">Coming soon to iPhone and Android</p>
+</div>
+</section>
+
+<section id="worlds" class="jag">
+<div class="head"><h2 class="shout"><span class="line">500 levels.</span> <span class="line">Ten worlds.</span></h2>
+<div class="arrows" hidden><button type="button" id="back" class="tile" aria-label="Worlds before these"></button><button type="button" id="on" class="tile" aria-label="More worlds"></button></div></div>
+<ol id="strip">
+<li class="world" style="--sky:#2438d0;--low:#58ccff;--land:#2bd990"><canvas class="stage" aria-hidden="true"></canvas><h3 class="shout"><span>1</span>Toy town</h3><p class="vh">Arrows, white tiles and bombs, to get you started.</p><button class="hit" type="button" hidden>Set off the tiles in Toy town</button></li>
+<li class="world" style="--sky:#0d86c4;--low:#b4f0ff;--land:#ffdf9e"><canvas class="stage" aria-hidden="true"></canvas><h3 class="shout"><span>2</span>Storm coast</h3><p class="vh">Storm tiles set off every tile of the colour that hits them.</p><button class="hit" type="button" hidden>Set off the tiles in Storm coast</button></li>
+<li class="world" style="--sky:#e8433a;--low:#ffc83d;--land:#f2a83c"><canvas class="stage" aria-hidden="true"></canvas><h3 class="shout"><span>3</span>Rocky road</h3><p class="vh">Tough tiles take two hits to pop, and they fire both times.</p><button class="hit" type="button" hidden>Set off the tiles in Rocky road</button></li>
+<li class="world" style="--sky:#16246b;--low:#8fa6ff;--land:#dfe5ff"><canvas class="stage" aria-hidden="true"></canvas><h3 class="shout"><span>4</span>Big freeze</h3><p class="vh">Frozen tiles count down as you pop. At zero they burst and go off by themselves.</p><button class="hit" type="button" hidden>Set off the tiles in Big freeze</button></li>
+<li class="world" style="--sky:#150b5c;--low:#a3209c;--land:#5b27c4"><canvas class="stage" aria-hidden="true"></canvas><h3 class="shout"><span>5</span>Warp alley</h3><p class="vh">A shot that goes into a portal comes out of the matching one.</p><button class="hit" type="button" hidden>Set off the tiles in Warp alley</button></li>
+<li class="world" style="--sky:#c43a78;--low:#ffd9e2;--land:#14a066"><canvas class="stage" aria-hidden="true"></canvas><h3 class="shout"><span>6</span>Mirror maze</h3><p class="vh">Mirrors bounce shots around corners.</p><button class="hit" type="button" hidden>Set off the tiles in Mirror maze</button></li>
+<li class="world" style="--sky:#4a21b8;--low:#ff8ec4;--land:#3f52e8"><canvas class="stage" aria-hidden="true"></canvas><h3 class="shout"><span>7</span>Double trouble</h3><p class="vh">Twins wear the same frame. Hit one and the other goes off too.</p><button class="hit" type="button" hidden>Set off the tiles in Double trouble</button></li>
+<li class="world" style="--sky:#a01c40;--low:#ffb52e;--land:#ff5330"><canvas class="stage" aria-hidden="true"></canvas><h3 class="shout"><span>8</span>Rocket range</h3><p class="vh">Rockets blast along their whole row or column. Only ice stops them.</p><button class="hit" type="button" hidden>Set off the tiles in Rocket range</button></li>
+<li class="world" style="--sky:#1d1440;--low:#6fc3a0;--land:#3b4a63"><canvas class="stage" aria-hidden="true"></canvas><h3 class="shout"><span>9</span>Ghost town</h3><p class="vh">Ghosts pop, and the shot flies on to the next tile.</p><button class="hit" type="button" hidden>Set off the tiles in Ghost town</button></li>
+<li class="world" style="--sky:#2c0c45;--low:#ff5a24;--land:#5a2a55"><canvas class="stage" aria-hidden="true"></canvas><h3 class="shout"><span>10</span>Magnet mountain</h3><p class="vh">Magnets pull in any shot that passes beside them, then fire all four ways.</p><button class="hit" type="button" hidden>Set off the tiles in Magnet mountain</button></li>
+</ol>
+</section>
+
+<section id="lamp" class="jag">
+<canvas class="stage" aria-hidden="true"></canvas>
+<h2 class="shout" id="hush">Shh. They’re asleep.</h2>
+<button id="cord" type="button" aria-pressed="false" hidden><span class="vh">Lamp</span><svg viewBox="0 0 220 250" aria-hidden="true"><path class="wire" d="M110 0V52"/><g class="pull"><path class="wire" d="M150 116V188"/><path class="string" d="M150 116V188"/><rect x="136" y="186" width="28" height="34" rx="9"/><path class="shine" d="M143 193h9"/></g><circle class="bulb" cx="110" cy="122" r="25"/><path class="shade" d="M88 44h44l54 74q3 8-6 8H40q-9 0-6-8z"/><path class="shine" d="M92 58L62 101"/></svg></button>
+<div id="row" role="group" aria-label="Fizzlings"></div>
+</section>
+
+<section id="none" class="jag">
+<canvas class="stage" aria-hidden="true"></canvas>
+<h2 class="vh">What’s not in it</h2>
+<ul>
+<li><b aria-hidden="true">Ads</b><span class="shout">No ads</span></li>
+<li><b aria-hidden="true">Purchases</b><span class="shout">Nothing to buy</span></li>
+<li><b aria-hidden="true">Wi-Fi</b><span class="shout">No Wi-Fi needed</span></li>
+<li><b aria-hidden="true">Your data</b><span class="shout">Nothing collected</span></li>
+</ul>
+</section>
+
+<section id="soon" class="jag">
+<canvas class="stage" aria-hidden="true"></canvas>
+<h2 class="shout"><span class="line">Coming soon to</span> <span class="line">iPhone and Android</span></h2>
+<p id="tally" hidden></p>
+<button id="launch" class="hit" type="button" hidden>Launch the rocket</button>
+</section>
+
+<section id="help" class="jag paper">
+<div class="read">
+<h2>Help</h2>
+<div><p class="mail">Something not working, or an idea? Write to<br><a href="mailto:fizzlingsgame@gmail.com">fizzlingsgame@gmail.com</a></p>
+<div class="faq">
+<div><h3>How do I play?</h3><p>Tap a tile. It fires where its arrow points, and whatever it hits fires too. Clear every tile before you run out of taps. There’s more in Settings, under How to play.</p></div>
+<div><h3>I’m out of lives. Now what?</h3><p>One grows back every 20 minutes, up to five, or eight with the gold pass. You can also fill up with coins. Levels 1 to 20 and the free wins never cost a life.</p></div>
+<div><h3>How do I turn off the music or the buzzing?</h3><p>Tap the cog at the top of the home page. Sound effects, music and vibration each have their own switch, and there’s a volume slider.</p></div>
+<div><h3>I’m getting a new phone. Will I lose my progress?</h3><p>Not if your phone backs up its apps and you restore that backup on the new one. The game has no account, so there’s no other way to move it.</p></div>
+<div><h3>Can I start again from level 1?</h3><p>Yes. It’s at the bottom of Settings. It erases your progress and your player name, and it can’t be undone. Only your sound and vibration settings stay. Deleting the app erases those too.</p></div>
+<div><h3>Who are the other players on the leaderboard?</h3><p>Computer players. They get new scores every week.</p></div>
+<div><h3>Something else?</h3><p>Write to the address above. Say which phone you have and which level you’re on, if it’s about one.</p></div>
+</div></div>
+</div>
+</section>
+
+<section id="privacy" class="paper">
+<div class="read">
+<h2>Privacy policy</h2>
+<div class="policy">
 <p>Fizzlings doesn’t collect anything about you. It has no accounts, no ads, no trackers and nothing to pay for, and it works without the internet.</p>
 <p>Your progress, player name and settings are saved on this device. If your phone makes backups, they may be in the backup too. We never see any of it.</p>
 <p>The other players on the weekly leaderboard are computer players, so your name and stars aren’t sent to anyone.</p>
 <p>All of this is the same for players of any age.</p>
-<p>To erase everything, choose “Start over from level 1” in Settings, or delete the app.</p>
+<p>To erase your progress and player name, choose “Start over from level 1” in Settings. Only your sound and vibration settings stay. Deleting the app erases those too.</p>
 <p>Questions about any of this? Write to <a href="mailto:fizzlingsgame@gmail.com">fizzlingsgame@gmail.com</a>.</p>
-<p class="small">Fizzlings is made by DanGroove. Last changed on 24 December 2026.</p></section>
+<p class="small">Last changed on 25 December 2026.</p></div>
+</div>
+</section>
 </main>
+
+<footer class="paper"><p>Fizzlings is made by DanGroove.</p></footer>
+<p id="said" class="vh" aria-live="polite"></p>
+<script src="page.js?27c4de6fed" defer></script>
 </body>
 </html>
