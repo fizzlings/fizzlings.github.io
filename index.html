@@ -3,25 +3,27 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Fizzlings: tap one, watch the rest go</title>
-<meta name="description" content="A chain-reaction puzzle game: 1,000+ levels in 21 worlds. Coming soon to iPhone and Android.">
+<title>Fizzlings: Chain Reaction Puzzle Game</title>
+<meta name="description" content="Tap one arrow and set off the whole board. A chain reaction puzzle game with 1,000+ levels that plays offline. Coming soon to iPhone and Android.">
 <link rel="canonical" href="https://fizzlings.github.io/">
 <meta name="theme-color" content="#2438d0">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Fizzlings">
 <meta property="og:title" content="Fizzlings: tap one, watch the rest go">
-<meta property="og:description" content="A chain-reaction puzzle game: 1,000+ levels in 21 worlds. Coming soon to iPhone and Android.">
+<meta property="og:description" content="Tap one arrow and set off the whole board. A chain reaction puzzle game with 1,000+ levels that plays offline. Coming soon to iPhone and Android.">
 <meta property="og:url" content="https://fizzlings.github.io/">
 <meta property="og:image" content="https://fizzlings.github.io/share.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="The Fizzlings logo next to a board of arrow tiles going off in a chain">
 <meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":["VideoGame","MobileApplication"],"name":"Fizzlings","alternateName":"Fizzlings: Chain Reaction","url":"https://fizzlings.github.io/","image":"https://fizzlings.github.io/share.jpg","description":"A chain reaction puzzle game with 1,000+ levels in 21 worlds. Tap one arrow and set off the whole board.","genre":"Puzzle","applicationCategory":"GameApplication","operatingSystem":"iOS, Android","gamePlatform":["iOS","Android"],"playMode":"SinglePlayer","inLanguage":"en","publisher":{"@type":"Organization","name":"DanGroove"}}</script>
 <link rel="icon" href="icon-48.png" sizes="48x48" type="image/png">
 <link rel="icon" href="icon.png" sizes="256x256" type="image/png">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="preload" href="fonts/bowlby-one-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/barlow-semi-condensed-600.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/barlow-semi-condensed-700.woff2" as="font" type="font/woff2" crossorigin>
 <script>document.documentElement.className='js'</script>
 <style>
 @font-face{font-family:"Bowlby One";src:url(fonts/bowlby-one-400.woff2) format("woff2");font-display:swap}
@@ -65,17 +67,20 @@ nav a:active,.key:active{transform:translateY(4px);box-shadow:0 1px 0 var(--ink)
 /* first screen: the board is the poster */
 #play{display:grid;min-height:max(600px,100svh);background:repeating-conic-gradient(from 4deg at 50% 62%,#ffffff17 0 12.857deg,#0000 0 25.714deg),#2438d0;overflow:hidden}
 .js #play{background:#2438d0}
-.poster{width:100%;max-width:max(1360px,84vw);margin:0 auto;padding:78px var(--side) 74px;display:grid;grid-template-rows:auto auto minmax(250px,1fr) auto;justify-items:center;text-align:center;gap:10px}
+.poster{width:100%;max-width:max(1360px,84vw);margin:0 auto;padding:78px var(--side) 74px;display:grid;grid-template-rows:auto auto auto minmax(250px,1fr) auto;justify-items:center;text-align:center;gap:10px}
 h1{width:clamp(150px,min(46vw,24svh),250px)}h1 svg{display:block;width:100%;height:auto;overflow:visible}
 .poster .shout{font-size:clamp(23px,min(7.5vw,5svh),46px)}
+.what{margin:0;color:var(--paper);font-weight:700;font-size:clamp(16px,4.6vw,21px);line-height:1.25;text-wrap:balance}
 .table{position:relative;width:100%;align-self:stretch}.table img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
 .soon{padding:10px 18px 11px;border:3px solid var(--ink);border-radius:15px;background:var(--paper);font:400 clamp(12.5px,3.55vw,18px)/1.2 var(--label);text-wrap:balance;box-shadow:0 5px 0 var(--ink)}
 .badges{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;align-items:center}.badges a{display:block}.badges img{display:block;height:54px;width:auto}
 .badges .soon{margin:0;padding:7px 13px 8px;border-radius:12px;font-size:clamp(12.5px,3.2vw,15px);box-shadow:0 4px 0 var(--ink)}
 @media(min-width:900px),(min-width:620px) and (max-height:540px){
-  .poster{grid-template:1fr auto auto auto 1fr/minmax(0,.92fr) minmax(0,1.08fr);column-gap:3vw;justify-items:start;text-align:left;padding-block:70px 66px}
-  h1{grid-area:2/1;width:clamp(130px,min(26vw,38svh),460px);margin-left:-8px}.poster .shout{grid-area:3/1;font-size:clamp(28px,min(5.7vw,10.5svh),112px)}.poster .soon,.poster .badges{grid-area:4/1;justify-content:start}.poster>.soon{margin-top:10px;font-size:clamp(15px,1.45vw,20px)}.table{grid-area:1/2/6/3;min-height:min(300px,72svh)}}
+  .poster{grid-template:1fr auto auto auto auto 1fr/minmax(0,.92fr) minmax(0,1.08fr);column-gap:3vw;justify-items:start;text-align:left;padding-block:70px 66px}
+  h1{grid-area:2/1;width:clamp(130px,min(26vw,38svh),460px);margin-left:-8px}.poster .shout{grid-area:3/1;font-size:clamp(28px,min(5.7vw,10.5svh),112px)}.poster .what{grid-area:4/1;margin-top:14px;font-size:clamp(17px,1.9vw,30px)}.poster .soon,.poster .badges{grid-area:5/1;justify-content:start}.poster>.soon{margin-top:10px;font-size:clamp(15px,1.45vw,20px)}.poster>.badges{margin-top:10px}.table{grid-area:1/2/7/3;min-height:min(300px,72svh)}}
 @media(max-height:540px){#play{min-height:max(340px,100svh)}.poster{padding-block:62px 46px;gap:6px}nav a,.key{min-height:44px}#top{padding-top:10px}#sound{top:10px}}
+/* a phone on its side: smaller, so that the board and what comes when are on the screen, too */
+@media(min-width:620px) and (max-height:540px){h1{width:clamp(104px,29svh,200px)}.poster .shout{font-size:clamp(22px,min(7.7svh,3.75vw),44px)}.poster .what{margin-top:4px;font-size:clamp(14px,2.1vw,18px)}.poster>.soon{margin-top:4px;padding:8px 14px 9px;font-size:clamp(13px,1.8vw,16px)}.poster .badges{margin:4px 0 0;gap:8px}.poster .badges img{height:44px}}
 
 /* after three boards: where the rest of them are */
 #more{position:absolute;inset:0;display:grid;grid-template:minmax(0,1fr) auto auto/1fr;gap:clamp(8px,1.8svh,20px);justify-items:center;align-items:center;text-align:center;outline:none}#more[hidden]{display:none}
@@ -108,7 +113,7 @@ h1{width:clamp(150px,min(46vw,24svh),250px)}h1 svg{display:block;width:100%;heig
 #soon{--c:#a01c40;height:clamp(600px,100svh,940px);text-align:center;overflow-x:clip}
 #soon .shout{position:relative;padding:clamp(72px,9.5svh,96px) var(--side) 0;font-size:clamp(23px,7.6vw,66px);pointer-events:none}
 @media(min-width:900px){#soon .shout{font-size:min(4.4vw,66px)}#soon .line{display:inline}}
-#soon .badges{position:relative;margin-top:16px;z-index:1}
+#soon .badges{position:relative;margin-top:16px;padding:0 20px;z-index:1}
 #tally{position:relative;display:inline-block;margin-top:14px;padding:5px 15px 6px;border:3px solid var(--ink);border-radius:13px;background:var(--sun);font:400 clamp(13px,3.5vw,18px)/1.25 var(--label);pointer-events:none}
 #launch{inset:34% 0 0;height:66%}
 
@@ -145,6 +150,7 @@ html:not(.js) #lamp{display:none}html:not(.js) #soon{height:auto;padding-bottom:
 <div class="poster">
 <h1><span class="vh">Fizzlings</span><svg viewBox="-178 -126 356 252" aria-hidden="true" font-family="'Bowlby One',Impact,sans-serif" stroke-linejoin="round"><path transform="scale(1 .68)" d="M165.5 13.3L134.6 36.5L134.6 64.9L112.3 82.6L113.3 121.3L74.9 117.6L55.7 138.6L27.3 136.7L2.1 166L-23.9 137.4L-52.2 140L-71.9 119.5L-110.3 124.1L-110.2 85.4L-132.9 68.2L-133.6 39.8L-165.1 17.4L-139 -11.1L-144.2 -39.1L-125.6 -60.6L-133.7 -98.4L-95.2 -101.9L-80.2 -126L-52 -129.4L-32.5 -162.8L-1.7 -139.4L25.6 -147.2L48.8 -130.6L85.6 -142.2L92.7 -104.2L118.1 -91.5L124 -63.7L159.1 -47.4L138.7 -14.6Z" fill="#ff5330" stroke="#170b3b" stroke-width="12"/><g transform="translate(-14 -32) rotate(-4)" font-size="76.3" text-anchor="middle"><text y="33.6" fill="#170b3b" stroke="#170b3b" stroke-width="12.2">Fizz</text><text y="27.5" fill="#fff9ee" stroke="#170b3b" stroke-width="12.2" paint-order="stroke">Fizz</text></g><g transform="translate(14 32) rotate(-4)" font-size="76.3" text-anchor="middle"><text y="33.6" fill="#170b3b" stroke="#170b3b" stroke-width="12.2">lings</text><text y="27.5" fill="#ffcf1f" stroke="#170b3b" stroke-width="12.2" paint-order="stroke">lings</text></g></svg></h1>
 <p class="shout"><span class="line"><span id="tap">Tap</span> one.</span> <span class="line">Watch the rest go.</span></p>
+<p class="what">A chain reaction puzzle game you can play offline.</p>
 <div class="table"><button id="set-off" class="hit" type="button" hidden>Set off the board</button><noscript><img src="still.webp" width="720" height="666" alt="A board of arrow tiles in the shape of a face"></noscript>
 <div id="more" tabindex="-1" hidden><i></i><p class="shout"><span class="vh">1,000+ </span>more levels,<br>in the game.</p></div></div>
 <p class="soon">Coming soon to iPhone and Android</p>
@@ -198,6 +204,9 @@ html:not(.js) #lamp{display:none}html:not(.js) #soon{height:auto;padding-bottom:
 <h2>Help</h2>
 <div><p class="mail">Something not working, or an idea? Write to<br><a href="mailto:fizzlingsgame@gmail.com">fizzlingsgame@gmail.com</a></p>
 <div class="faq">
+<div><h3>What kind of game is Fizzlings?</h3><p>A chain reaction puzzle game. You tap one arrow, it sets off the next tile, and you try to empty the board before you run out of taps. If you like arrow puzzles or knocking over dominoes, you’ll feel at home.</p></div>
+<div><h3>Is Fizzlings free?</h3><p>Yes, it’s free to play. You can buy coins or the gold pass, or pay to turn the ads off, but every level can be beaten without paying.</p></div>
+<div><h3>Can I play without Wi-Fi?</h3><p>Yes, the whole game works offline. Only ads and purchases need the internet.</p></div>
 <div><h3>How do I play?</h3><p>Tap a tile. It fires where its arrow points, and whatever it hits fires too. Clear every tile before you run out of taps. There’s more in Settings, under How to play.</p></div>
 <div><h3>I’m out of lives. Now what?</h3><p>One grows back every 20 minutes, up to five, or eight with the gold pass. You can also fill up with coins. Levels 1 to 20 and the free wins never cost a life.</p></div>
 <div><h3>How do I turn off the music or the buzzing?</h3><p>Tap the cog at the top of the home page. Sound effects, music and vibration each have their own switch, and there’s a volume slider.</p></div>
