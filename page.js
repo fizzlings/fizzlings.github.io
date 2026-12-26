@@ -210,6 +210,114 @@ function glove(k,x,y,a){k.save();k.translate(x,y);k.rotate(a);k.fillStyle=INK;co
 return{place,PLACES,build,hero,spark};
 })();
 
+// The home page: you and two friends on a stage, in front of a landmark of toy blocks. They are the characters of the launch video, rendered in 3D (art/home),
+// and put together here piece by piece, so that everybody moves by themselves. Until the pictures are there, or if one is missing, the drawn town (town.js) stands in.
+const Stage=(()=>{
+const PI=Math.PI,TAU=PI*2,INK='#170b3b',clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),lerp=(a,b,t)=>a+(b-a)*t,ease=u=>{u=clamp(u,0,1);return u*u*(3-2*u)},hump=u=>u>0&&u<1?Math.sin(u*PI):0,mix=(a,b,t)=>a.map((v,i)=>lerp(v,b[i],t));
+/* ---- the pictures ---- all measured in the pixels they were rendered in: a character is U wide and stands on FOOT in its picture. Your feet are at MID, FLOOR in a backdrop.
+   There are two of those for every place: back, for phones, and wide, W2 across, for windows that back is too narrow for */
+const U=436,SIZE=[512,760],FOOT=[256,752],EYES=[-107,107],EYE=-336.6,PUPIL=66,TIP=[206.300,-698.900],MID=540,FLOOR=1792,LINE=1052,W=1080,W2=2560,H=2340,MARKS=[[190,732,707,584],[182,772,724,544],[173,739,791,572],[56,798,986,583],[125,742,890,570],[287,751,514,562],[146,770,796,548],[276,740,531,572],[198,740,793,572],[256,735,572,577],[164,842,760,474],[138,862,815,455],[172,824,751,486],[321,741,440,404],[194,768,697,548],[119,738,855,580],[209,741,666,569],[164,794,760,523],[224,740,638,574],[138,818,815,499],[256,737,572,575]];   // MARKS: where each landmark lies in its backdrop, as [left, top, width, height]
+const COLOURS=['red','yellow','green','pink'],FACES=['smile','half','shut','laugh','wow'],pics=new Map();
+const pic=n=>{let p=pics.get(n);if(!p){p={ok:false,bad:false,el:new Image()};pics.set(n,p);p.el.onload=()=>{p.ok=true};p.el.onerror=()=>{p.bad=true};p.el.src='art/home/'+n+'.webp';if(p.el.decode)p.el.decode().then(()=>{p.ok=true},()=>{})}return p};
+const crew=v=>[v,v%4+1,(v+1)%4+1].map(c=>COLOURS[c-1]);   // you, and the friend on either side
+// Which backdrop for this window: the wide one where the other is too narrow. If only the other one is here so far, that one will do, so that nothing
+// goes away when a phone is folded or unfolded, or turned. And for a wide one that never comes, too.
+const sky=(n,o)=>{const[a,b]=wide(o)?['wide-','back-']:['back-','wide-'],p=pic(a+n),q=pics.get(b+n);return((q&&q.ok&&!p.ok)||(p.bad&&a==='wide-')?b:a)+n};
+const needs=(n,o)=>[sky(n,o),'mark-'+n,'glove-open','glove-paw','pupil',...COLOURS.slice(0,3).flatMap(c=>FACES.map(f=>c+'-'+f))].map(pic);
+// Is everything here for this place, in this window? The first time anybody asks, the pictures are sent for. missing: one of them didn't come. again: next time, ask for those once more.
+const ready=(n,o)=>needs(n,o).every(p=>p.ok),missing=(n,o)=>needs(n,o).some(p=>p.bad),again=()=>{for(const[k,p]of pics)if(p.bad)pics.delete(k)};
+
+/* ---- at the size they are shown in ---- quicker to draw than a big picture that has to be made smaller again for every frame. They are made one by one, a frame each */
+let fine=1,size='',jobs=[];const small=new Map();
+function sprite(n,z){const key=n+'|'+z;let c=small.get(key);if(!c){const e=pic(n).el;c=document.createElement('canvas');c.width=Math.ceil(e.naturalWidth*z*fine);c.height=Math.ceil(e.naturalHeight*z*fine);const k=c.getContext('2d');k.imageSmoothingQuality='high';k.drawImage(e,0,0,c.width,c.height);small.set(key,c)}return c}
+const spots={};function spot(rgb,mid){const key=rgb+mid;let c=spots[key];if(!c){c=spots[key]=document.createElement('canvas');c.width=c.height=128;const k=c.getContext('2d'),g=k.createRadialGradient(64,64,0,64,64,64);g.addColorStop(0,`rgba(${rgb},1)`);g.addColorStop(mid,`rgba(${rgb},${1-mid*.82})`);g.addColorStop(1,`rgba(${rgb},0)`);k.fillStyle=g;k.fillRect(0,0,128,128)}return c}
+
+/* ---- who stands where ---- o: floor (the ground line) and s (the size) as game.js works them out for every window, u (how wide you are), w h (the window) */
+const stand=o=>o.floor-3*o.s,F=.72,BACK=.30;   // your feet. The friends are F of your size, and stand BACK of your width behind you
+// How wide you are, and how far out the friends stand on either side: as far as the window and the round buttons on that side let them, and 0 where there is no
+// room for one at all. If it helps, everybody is a little smaller. buttons: on the left and on the right, for each how far from the middle it begins, and where it ends
+function plan(o,w,buttons){
+  const y0=stand(o),at=k=>{const u=o.s*136*k;return{u,sides:buttons.map(l=>l.reduce((d,[x,low])=>low>y0-u*(BACK+F*1.24)?Math.min(d,x-u*F*.55):d,clamp(w/2-u*F*.57-3,u*.7,u*1.08)))}},all=[1,.95,.9,.86].map(at),{u,sides}=all.find(p=>p.sides.every(d=>d>=p.u*.84))||all[0];
+  return{u,sides:sides.map(d=>d<u*.8?0:d),high:sides.map((d,i)=>buttons[i].reduce((h,[x,low])=>x<d+u*F*.5?Math.min(h,Math.max(.04,(y0-low)/u-BACK-F*1.03)):h,.21))};   // high: how far each friend can hop, in your widths, before the button above covers the eyes
+}
+const scale=o=>Math.max(o.s*136/U,stand(o)/FLOOR,Math.min(o.w/W,(stand(o)-o.h*.26)/(FLOOR-LINE))),wide=o=>W*scale(o)<o.w-1;   // how big the backdrop is: as you are, up to the top of the window, and across it
+// Who is under a finger? 0: you, 1 and 2: the friend on the left and on the right, -1: nobody.
+function hit(o,x,y){const u=o.u,y0=stand(o),[l,r]=o.sides,at=(a,b,z)=>Math.abs(x-a)<u*.56*z&&y<b+u*.06&&y>b-u*1.55*z;return at(o.x,y0,1)?0:l&&at(o.x-l,y0-BACK*u,F)?1:r&&at(o.x+r,y0-BACK*u,F)?2:-1}
+
+/* ---- the backdrop ---- put together once for a window, in two layers, so that fireworks go off behind the landmark. o: as above, and dpr, n (which place), P (its
+   colours), top (where the name of the game ends: a landmark that would reach up behind it is drawn smaller, though not below .62, and none is wider than the window). If a window is wider still, the sides are filled with its reflection */
+function build(o){
+  const{w,h,dpr,u,n,P,top}=o,floor=stand(o),c=document.createElement('canvas'),k=c.getContext('2d');c.width=Math.ceil(w*dpr);c.height=Math.ceil(h*dpr);k.scale(dpr,dpr);k.imageSmoothingQuality='high';if(size!==u+'|'+dpr){size=u+'|'+dpr;fine=dpr;small.clear()}
+  const q=scale(o),name=sky(n,o),W0=name[0]==='w'?W2:W,back=pic(name).el,mark=pic('mark-'+n).el,x=w/2-(MID+(W0-W)/2)*q,y=floor-FLOOR*q,bw=W0*q,bh=H*q;
+  k.fillStyle=P.near;k.fillRect(0,0,w,h);const g=k.createLinearGradient(0,y,0,y+LINE*q);g.addColorStop(0,`rgb(${P.top})`);g.addColorStop(1,`rgb(${P.low})`);k.fillStyle=g;k.fillRect(0,0,w,Math.max(0,floor));
+  const many=Math.ceil(Math.max(0,x)/bw);for(let i=-many;i<=many;i++){k.save();k.translate(x+i*bw+(i&1?bw:0),y);k.scale(i&1?-1:1,1);k.drawImage(back,-.5,0,bw+1,bh);k.restore()}
+  if(y+bh<h)k.drawImage(c,0,Math.floor((y+bh-2)*dpr),c.width,1,0,y+bh-1,w,h-y-bh+1);   // a window that is taller than the picture: the floor goes on
+  const[mx,my,mw,mh]=MARKS[n],foot=y+(my+mh)*q,f=Math.min(q*clamp((foot-top)/(mh*q),.62,1),w*.94/mw),m=document.createElement('canvas'),z=m.getContext('2d');m.width=Math.ceil(mw*f*dpr);m.height=Math.ceil(mh*f*dpr);z.imageSmoothingQuality='high';z.drawImage(mark,0,0,m.width,m.height);
+  // The top of the sky fades out, so that it has no edge when the scene drops away. What is missing there is a picture of its own, for as long as it stands still.
+  const lid=document.createElement('canvas'),t=lid.getContext('2d'),e=k.createLinearGradient(0,0,0,h*.2);lid.width=c.width;lid.height=Math.ceil(c.height*.2);t.drawImage(c,0,0);e.addColorStop(0,'#000');e.addColorStop(1,'rgba(0,0,0,0)');k.globalCompositeOperation='destination-out';k.fillStyle=e;k.fillRect(0,0,w,h*.2);
+  return{sky:name,back:c,lid,mark:m,at:[w/2+(mx+mw/2-MID)*q-mw*f/2,foot-mh*f,mw*f,mh*f]};
+}
+
+/* ---- the cast ---- */
+// What somebody stands on: a shadow, and a faint reflection in the polished floor.
+const glass=new Map();
+function mirror(c){
+  let m=glass.get(c);if(m)return m;const z=.25,a=document.createElement('canvas'),k=a.getContext('2d');a.width=SIZE[0]*z;a.height=SIZE[1]*z;k.save();k.translate(0,a.height);k.scale(1,-1);k.filter='blur(2px)';k.drawImage(pic(c+'-laugh').el,0,(SIZE[1]-FOOT[1])*z,a.width,a.height);k.restore();
+  k.globalCompositeOperation='destination-in';const g=k.createLinearGradient(0,0,0,a.height*.40);g.addColorStop(0,'#000');g.addColorStop(1,'rgba(0,0,0,0)');k.fillStyle=g;k.fillRect(0,0,a.width,a.height);
+  const e=k.createLinearGradient(0,0,a.width,0);for(const[at,v]of[[.08,0],[.32,1],[.68,1],[.92,0]])e.addColorStop(at,`rgba(0,0,0,${v})`);k.fillStyle=e;k.fillRect(0,0,a.width,a.height);glass.set(c,a);return a;
+}
+const dark=(k,x,y,rx,ry,a)=>{const was=k.globalAlpha;k.globalAlpha=was*a;k.drawImage(spot('18,8,47',.55),x-rx,y-ry,2*rx,2*ry);k.globalAlpha=was};
+// One of them. c: colour, face, x y (where the feet are), z (points for a pixel), up (off the floor), sq (squashed, or stretched below 0), lean, look [x,y], hands: [side, kind, across, height, turn, size, behind the body?] in widths of a body, lit (the spark on the fuse), t
+function one(k,o){
+  const{c,face,x,y,z,own=z,up=0,sq=0,lean=0,look=[0,0],hands=[],lit=1,t=0,ground=1}=o,near=clamp(1-up/(U*z*.9),0,1);
+  if(ground>0){k.save();k.globalAlpha*=.20*ground*near*near;k.drawImage(mirror(c),x-FOOT[0]*z,y+up*.9,SIZE[0]*z,SIZE[1]*z);k.restore();dark(k,x,y,U*z*(.60-.14*(1-near)),U*z*.08,.66*ground*(.35+.65*near))}
+  const hand=([side,kind,ax,ay,turn,big])=>{const e=sprite('glove-'+kind,own),r=150*z*big;k.save();k.translate(x+ax*U*z,y-up-ay*U*z);k.rotate(turn);k.scale(side,1);k.drawImage(e,-r,-r,2*r,2*r);k.restore()};
+  for(const h of hands)if(h[6])hand(h);
+  k.save();k.translate(x,y-up);k.transform(1,0,-lean,1,0,0);k.rotate(lean*.35);k.scale(z*(1+sq*.62),z*(1-sq));k.drawImage(sprite(c+'-'+face,own),-FOOT[0],-FOOT[1],...SIZE);
+  if(face==='smile'){const d=sprite('pupil',own),l=Math.hypot(...look),f=l>1?1/l:1;for(const e of EYES)k.drawImage(d,e+look[0]*f*40+(1-Math.min(1,l))*11-PUPIL,EYE+look[1]*f*40-(1-Math.min(1,l))*5-PUPIL,PUPIL*2,PUPIL*2)}
+  if(lit>0){const was=k.globalAlpha;k.globalAlpha=was*.55*lit;k.drawImage(spot('255,214,90',.5),TIP[0]-120,TIP[1]-120,240,240);k.globalAlpha=was;Town.spark(k,TIP[0],TIP[1],33*lit,t)}
+  k.restore();for(const h of hands)if(!h[6])hand(h);
+}
+// Sparks that fall off a fuse. The same ones every time round, so nothing has to be remembered.
+function embers(k,x,y,z,t,seed){for(let i=0;i<5;i++){const u=(t*.9+i*.2+seed)%1,r=Math.sin(i*91.7+seed*37+Math.floor(t*.9+i*.2+seed)*12.9),q=(1-u)*13*z,e=Math.min(1.500,q*.35);if(q<.8)continue;k.fillStyle=INK;k.fillRect(x+r*70*z*u-q/2-e,y+u*u*230*z-40*z*u-q/2-e,q+2*e,q+2*e);k.fillStyle=i&1?'#ffcf1f':'#fff3b0';k.fillRect(x+r*70*z*u-q/2,y+u*u*230*z-40*z*u-q/2,q,q)}}
+// The way he goes: a flame that drags behind, in the colours of the ones on the board.
+function flame(k,x,y,z,t){const f=1+.22*Math.sin(t*88);for(const[l,w,c]of[[560,150,INK],[515,126,'#ff5330'],[380,92,'#ffcf1f'],[220,52,'#fff']]){k.fillStyle=c;k.beginPath();k.moveTo(x-w*z,y-30*z);k.quadraticCurveTo(x-w*1.15*z,y+l*.42*z*f,x,y+l*z*f);k.quadraticCurveTo(x+w*1.15*z,y+l*.42*z*f,x+w*z,y-30*z);k.quadraticCurveTo(x,y-110*z,x-w*z,y-30*z);k.fill()}}
+const wink=(t,every,off)=>{const u=(t+off)%every;return u<.045||(u>.125&&u<.17)?'half':u<.125?'shut':''};
+
+const lift=fly=>clamp((fly-.21)/.79,0,1)**2*1330;   // how high he is at a moment of the take-off, for a size of 1
+// Everybody, for one moment. o: x and what is said above, v (which colour you are), t (seconds; 0 keeps still), beat (of the tune), look (where you look), hop (how high you are after a tap), joy (how much that shows, 0 to 1),
+// thud (1 when you land, and down to 0), pals (for each friend at: how long ago the last tap was, and joy), fly (0 on the floor, 1 gone), down (how far the town has dropped), dim (how much of the friends there is yet)
+function cast(k,o){
+  const{x,s,u,sides,high,v,t,beat,look,hop,joy,thud,pals,fly,down,dim}=o,floor=stand(o),[me,a,b]=crew(v),z=u/U,calm=!t,bob=q=>calm?0:Math.sin((beat+q)*PI)**2,gone=fly>0,kick=ease(fly/.11);   // kick: how far the take-off has changed everybody's pose
+  // Now and then you wave and hop twice, and the friends join in: a round of nine seconds. between: from one moment of it to another, eased
+  const T=calm?1:t%9,between=(a,b,i=.2,o=i)=>ease((T-a)/i)*(1-ease((T-b)/o)),mood=(g,lid)=>g>.6?'laugh':g>.2?'half':lid&&!calm?lid:'smile';
+  if(!small.size)jobs=[[me,z],[a,z*F],[b,z*F]].flatMap(([c,q])=>[...FACES.map(f=>[c+'-'+f,q]),['glove-open',q],['glove-paw',q],['pupil',q]]);if(jobs.length)sprite(...jobs.shift());
+  /* the friends, a step behind */
+  k.globalAlpha=dim;
+  for(const[i,c,off]of[[0,a,.35],[1,b,.6]]){
+    if(!sides[i])continue;const side=i?1:-1,{at,joy}=pals[i],hit=!calm&&at<.64,n=bob(off),go=1.35+off*.5,q=calm?0:Math.sin(t*(gone?17:11)+side),
+      // how high: after a tap, in the wave and at the take-off. Whatever is highest counts, so that one hop runs into the next
+      most=k=>Math.min(k,high[i]),idle=calm?0:Math.max(hit?most(.21)*hump(at/.46):0,most(.15)*hump((T-go)/.42)),rise=gone?Math.max(most(.15)*Math.abs(Math.sin(Math.max(0,fly*5.6-i*.45))),idle*(1-kick)):idle,dent=calm?0:Math.max(hit?hump((at-.46)/.18):0,hump((T-go-.42)/.18))*(1-kick),
+      glad=Math.max(kick,joy,calm?0:between(1.2+off*.4,3+off*.3),calm||i?0:between(6.1,7.3)),raise=calm?0:Math.max(kick,ease(joy),between(1.3+off*.5,3+off*.3,.3,.35)),turn=(-.10+.34*q)*raise;
+    one(k,{c,face:hit&&at<.5?'laugh':mood(glad,wink(t,3.7+off,off*3)),x:x+side*sides[i],y:floor+down-BACK*u,z:z*F,own:z*F,up:rise*u,sq:.032*n-.3*rise+.11*dent*(1-clamp(rise*12,0,1)),lean:side*(.015-.02*n),look:[lerp(-side*.55+.25*Math.sin(t*.7+off*9),0,kick),lerp(.12,-.8,kick)],t,lit:calm?.8:.72+.2*Math.sin(t*9+off*20),ground:1-fly,
+      hands:[[-side,'open',-.30,lerp(.78,1.47,raise)+.03*n,turn,.92,true],[side,'paw',side*.43,.36+.03*n,0,.88]]});
+  }
+  k.globalAlpha=1;
+  /* you */
+  const n=bob(0),J=ease(joy),wave=between(.5,2.9,.35,.4),off=clamp((fly-.21)/.79,0,1),jump=calm?0:(hump((T-1.15)/.46)+.55*hump((T-1.68)/.38))*(1-kick),land=calm?0:(.6*hump((T-1.61)/.16)+hump((T-2.06)/.18))*(1-kick),
+    air=hop*46*s+jump*u*.17+lift(fly)*s,Z=z*(1+off*.10),q=calm?.35:Math.sin(t*12.500),y=floor+down*(gone?.25:1),X=x+(gone?Math.sin(t*70)*1.500*s:0),
+    sq=.21*ease(fly/.10)*(1-ease((fly-.19)/.10))-.17*ease(off*3)+(1-kick)*(.036*n*(1-J)-.07*J*clamp(hop*4,0,1)+.14*hump(thud)-.05*jump+.10*land),
+    // each hand: across, height, turn, size. As it is, with both hands up after a tap, and on the way up
+    l=mix(mix([lerp(-.60,-.57,wave),lerp(.44,1.44,wave)+.035*n+jump*.05,(-.34+.36*q)*wave,1.02],[-.70,1.35,-.42,1],J),[-.62,lerp(.34,.27,off),-.9*off,1],kick),
+    r=mix(mix([.61,.45+.045*bob(.18),0,.98],[.72,1.31,.42,1],J),[.50+.20*hump(ease(off*2.4)),lerp(.38,1.53,ease(off*2.4)),.1,1.02],kick);
+  if(off>0)flame(k,X,y-air,Z,t);
+  one(k,{c:me,face:gone?fly<.03?'half':fly<.20?'shut':'wow':hop>.02||joy>.5?'wow':mood(between(1.1,2.7,.2,.25),wink(t,3.9,0)),x:X,y,z:Z,own:z,up:air,sq,lean:calm?0:(1-kick)*(.022*Math.sin(beat*PI/2)+.03*wave*q*.5),look:gone?mix(look,[0,-1],kick):calm?[0,0]:look,t,lit:1,ground:1-Math.min(1,fly*3),
+    hands:[[-1,(kick>.5||J>.4||wave>.45)?'open':'paw',...l],[1,J>.4&&kick<.5?'open':'paw',...r]]});
+  if(!calm)embers(k,X+TIP[0]*Z,y-air+TIP[1]*Z*(1-sq),Z,t,.3);
+}
+return{sky,ready,missing,again,plan,build,cast,hit,lift};
+})();
+
 const CODE='.^>v<|-*+@=!MXP',ANG=[0,-PI/2,0,PI/2,PI,PI/2,0,0,0,0,0,PI/2,0,0,0],PAIRS=['#9b5cff','#ff9500','#b6ff3d','#39c8ff','#ff5b86','#fff9ee','#17a56e','#ffcf1f'];   // PAIRS: portals and twins that belong together share a colour. Keys and their locks take them from the other end
 const KEYS=[7,3,4,5,0,2,1,6].map(i=>PAIRS[i]),ODD=['hop','echo','lob','dial','paint'];   // ODD: arrows that do something besides firing
 const clamp=(v,a,b)=>v<a?a:v>b?b:v,lerp=(a,b,t)=>a+(b-a)*t,rand=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.random()*a.length|0];
@@ -730,22 +838,37 @@ function fizz(k,x,y,T,o){
   el.addEventListener('pointermove',e=>{const r=el.getBoundingClientRect();mouse=[e.clientX-r.left,e.clientY-r.top,clock]},{passive:true});el.addEventListener('pointerdown',e=>{const r=el.getBoundingClientRect();mouse=[e.clientX-r.left,e.clientY-r.top,clock]},{passive:true});
 }
 
-/* ---------- the end of the ride ---------- the game's own home page: a town, a rocket, and you on it */
+/* ---------- the end of the ride ---------- the game's own home page: you and two friends on a stage, in front of the trophy (web/js/stage.js). Tap yourself and off you go. Its pictures
+   are sent for when it is about a screen away. If one of them doesn't come, the drawn town stands in, with you on a rocket */
 {
-  const el=$('soon'),go=$('launch'),tally=$('tally'),P=Town.PLACES[9],tile=(k,s,v)=>{if(v===7)return bomb(k,s);block(k,s,v);k.translate(0,-s*.055);k.rotate(ANG[v]);glyph(k,s,false,false)};let town=null,Z=1,s=1,floor=0,line=0,fly=0,off=false,back=0,hop=1.1,hopV=0,sky=[],next=1,gaze=[0,0],aim=[0,0],held=0,seen=false;
-  const work=(x,y,t,r)=>sky.push({x,y,t,r,a:rand(0,6),c:1+Math.random()*4|0});
-  const a=act(el,{get fly(){return fly},
-    fit(){Z=clamp(a.w/820,1,1.05);const top=(el.querySelector('.shout').getBoundingClientRect().bottom-el.getBoundingClientRect().top)+50;s=clamp(Math.min(Math.min(a.w,560*Z)*.00272,(a.h-40-top)/250),.5,2);floor=a.h-clamp(a.h*.045,24,44);line=floor-112*s;town=place({w:a.w/Z,h:a.h/Z,dpr:a.d*Z,line:line/Z,floor:floor/Z,s:s/Z,P,block,tile})},
+  const el=$('soon'),go=$('launch'),tally=$('tally'),n=9,P=Town.PLACES[n],tile=(k,s,v)=>{if(v===7)return bomb(k,s);block(k,s,v);k.translate(0,-s*.055);k.rotate(ANG[v]);glyph(k,s,false,false)},pals=[{at:-9,joy:0},{at:-9,joy:0}];
+  let o={x:0,w:1,h:1,floor:1,s:1,u:1,sides:[0,0],high:[0,0]},line=0,stage=null,town=null,curtain=0,waited=0,since=0,fly=0,off=false,back=0,hop=0,hopV=0,joy=0,thud=0,sky=[],next=1,gaze=[0,0],aim=[0,0],held=0,seen=false;
+  const work=(x,y,t,r,near)=>sky.push({x,y,t,r,near,a:rand(0,6),c:1+Math.random()*4|0}),drawn=()=>place({w:a.w,h:a.h,dpr:a.d,line,floor:o.floor,s:o.s,P,block,tile});
+  const burst=f=>{const c=BIT[f.c];if(f.t<0){const u=-f.t/.7,y=lerp(f.y,line,u*u);g.lineCap='round';g.strokeStyle='rgba(255,255,255,.75)';g.lineWidth=3;g.beginPath();g.moveTo(f.x,y);g.lineTo(f.x,y+16+30*u);g.stroke();return}
+    const u=f.t/.95,k=1-(1-u)**3,r=f.r*k;if(u<.3){const q=f.r*(.3+.5*k);for(const[m,q2]of[[1.17,INK],[1,PAPER],[.6,c[0]]]){g.fillStyle=q2;starPath(g,f.x,f.y,q*m,9,f.a);g.fill()}}for(let i=0;i<14;i++){const b=f.a+i*TAU/14,m=r*(i%2?1:.66),d=(1-u)*f.r*.16+1.5,x=f.x+Math.cos(b)*m,y=f.y+Math.sin(b)*m+u*u*26;g.fillStyle=INK;g.fillRect(x-d/2-1.5,y-d/2-1.5,d+3,d+3);g.fillStyle=i%2?c[0]:SUN;g.fillRect(x-d/2,y-d/2,d,d)}};
+  const a=act(el,{get fly(){return fly},get scene(){return stage?'pictures':town?'drawn':''},get up(){return[hop,...pals.map(p=>p.joy)]},hit:(x,y)=>Stage.hit(o,x,y),
+    fit(){
+      const top=Math.max(...all(el,'.shout,.badges').map(e=>e.getBoundingClientRect().bottom))-el.getBoundingClientRect().top+58,floor=a.h-clamp(a.h*.11,58,104),s=clamp(Math.min(Math.min(a.w,700)*.00272,(floor-top)/262),.5,1.8);   // the count of what you've popped goes under the heading
+      line=floor-112*s;o={x:a.w/2,w:a.w,h:a.h,floor,s};Object.assign(o,Stage.plan(o,a.w,[[],[]]));stage=Stage.ready(n,o)?Stage.build({...o,dpr:a.d,n,P,top}):null;town=!stage&&town?drawn():null},
     step(dt){
-      if(!seen){seen=true;if(calm)hop=0}if(total){tally.hidden=false;const t=`You’ve popped ${total.toLocaleString('en')} on the way down.`;if(tally.textContent!==t)tally.textContent=t}
-      if(hop>0||hopV>0){hopV-=15*dt;hop+=hopV*dt;if(hop<=0){hop=0;if(hopV<-3)play('thump',.4,1.2);hopV=hopV<-1.6?-hopV*.36:0}}
-      if(off){fly+=dt/1.15;if(!calm&&(next-=dt*18)<0){next=1;const e=fly*fly;work(a.w/2+(e*150-60)*s+rand(-14,14),floor-(40+e*1250)*s,0,rand(30,52))}if(fly>=1){fly=1;if((back+=dt)>.7){off=false;fly=0;back=0;hop=calm?0:1.25;hopV=0;next=1.5}}}
+      if(!seen){seen=true;since=clock}if(total){tally.hidden=false;const t=`You’ve popped ${total.toLocaleString('en')} on the way down.`;if(tally.textContent!==t)tally.textContent=t}
+      if(stage){if(Stage.sky(n,o)!==stage.sky)refit(a);if(!curtain&&!calm){hop=4;hopV=0;since=clock}curtain=Math.min(1,curtain+dt*4)}else if(!town){waited+=dt;if(Stage.ready(n,o))refit(a);else if(waited>4||Stage.missing(n,o))town=drawn()}
+      if(hop>0||hopV>0){hopV-=15*dt;hop+=hopV*dt;if(hop<=0){hop=0;if(hopV<-1.6)thud=1;if(hopV<-3)play('thump',.4,1.2);hopV=hopV<-1.6?Math.min(2.6,-hopV*.36):0}}
+      thud=Math.max(0,thud-dt*5.5);const glad=(q,yes)=>calm?+yes:clamp(q+(yes?dt*10:-dt*4.2),0,1);joy=glad(joy,hop>0||hopV>0);for(const p of pals)p.joy=glad(p.joy,clock-p.at<.5);
+      if(off){fly=Math.min(1,fly+dt/1.05);if(!calm&&fly<1&&(next-=dt*20)<0){next=1;const e=fly*fly,[x,y]=stage?[(clock*20&1?-1:1)*rand(40,90),Stage.lift(fly)-rand(60,170)]:[e*150-60,40+e*1250];work(o.x+x*o.s,o.floor-y*o.s,0,rand(30,52),true)}
+        if(fly===1&&(back+=dt)>.6){off=false;fly=back=0;next=1.5;if(!calm){hop=stage?o.floor/(46*o.s)+4:1.25;hopV=stage?-9:0}}}   // and down again, out of the sky
       else if(!calm&&(next-=dt)<0){next=rand(1.1,2.3);work(a.w/2+(Math.random()<.5?-1:1)*rand(.1,.44)*Math.min(a.w,1100),rand(line*.2,line*.72),-.7,rand(38,74))}
       if((held-=dt)<0){held=rand(1.1,2.8);aim=pick([[0,0],[.2,.9],[.8,-.5],[-.8,-.2],[.5,.4]])}for(const i of[0,1])gaze[i]+=(aim[i]-gaze[i])*Math.min(1,dt*9);for(const f of sky)f.t+=dt;sky=sky.filter(f=>f.t<.95)},
-    draw(){start(a);g.drawImage(town,0,0,a.w,a.h);const z=clock%3.9;Town.hero(g,{x:a.w/2,y:floor,s,t:calm?0:clock,v:1,fly,pad:off?clamp(1-fly*4,0,1):1,hop,beat:calm?0:clock*1.45,wave:1,look:gaze,blink:calm||z>.17?0:Math.sin(z/.17*PI),block,rr});
-      for(const f of sky){const c=BIT[f.c];if(f.t<0){const u=-f.t/.7,y=lerp(f.y,line,u*u);g.lineCap='round';g.strokeStyle='rgba(255,255,255,.75)';g.lineWidth=3;g.beginPath();g.moveTo(f.x,y);g.lineTo(f.x,y+16+30*u);g.stroke();continue}
-        const u=f.t/.95,k=1-(1-u)**3,r=f.r*k;if(u<.3){const q=f.r*(.3+.5*k);for(const[m,q2]of[[1.17,INK],[1,PAPER],[.6,c[0]]]){g.fillStyle=q2;starPath(g,f.x,f.y,q*m,9,f.a);g.fill()}}for(let i=0;i<14;i++){const b=f.a+i*TAU/14,m=r*(i%2?1:.66),d=(1-u)*f.r*.16+1.5,x=f.x+Math.cos(b)*m,y=f.y+Math.sin(b)*m+u*u*26;g.fillStyle=INK;g.fillRect(x-d/2-1.5,y-d/2-1.5,d+3,d+3);g.fillStyle=i%2?c[0]:SUN;g.fillRect(x-d/2,y-d/2,d,d)}}}});
-  go.hidden=false;go.addEventListener('click',e=>{if(off)return;const r=el.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;if(e.detail&&Math.hypot(x-a.w/2,y-(floor-120*s))>150*s){work(x,y,0,rand(46,72));play('pop',.6,rand(.9,1.2));play('pluck',.4,2**(pick(PEN)/12),0,.4);aim=[clamp((x-a.w/2)/200,-1,1),clamp((y-floor+130*s)/200,-1,1)];held=1.2;return}
+    draw(){
+      start(a);const near=q=>{for(const f of sky)if(!!f.near===q)burst(f)},t=calm?0:clock-since,z=clock%3.9;
+      if(curtain<1){const y=g.createLinearGradient(0,0,0,line);y.addColorStop(0,css(P.top));y.addColorStop(1,css(P.low));g.fillStyle=y;g.fillRect(0,0,a.w,a.h)}
+      if(stage){g.globalAlpha=curtain;g.drawImage(stage.lid,0,0,a.w,stage.lid.height/a.d);g.drawImage(stage.back,0,0,a.w,a.h);g.globalAlpha=1;near(false);g.globalAlpha=curtain;g.drawImage(stage.mark,...stage.at);g.globalAlpha=1;if(off)near(true);   // what flies up goes off behind the trophy
+        Stage.cast(g,{...o,v:1,t,beat:t*1.45,look:gaze,hop,joy,thud,pals:pals.map(p=>({at:clock-p.at,joy:p.joy})),fly,down:0,dim:curtain});if(!off)near(true);return}
+      if(town){g.drawImage(town,0,0,a.w,a.h);Town.hero(g,{x:o.x,y:o.floor,s:o.s,t:calm?0:clock,v:1,fly,pad:off?clamp(1-fly*4,0,1):1,hop,beat:calm?0:clock*1.45,wave:1,look:gaze,blink:calm||z>.17?0:Math.sin(z/.17*PI),block,rr})}near(false);near(true)}});
+  new IntersectionObserver((l,me)=>{if(l.some(e=>e.isIntersecting)){me.disconnect();refit(a)}},{rootMargin:'900px 0px'}).observe(el);   // refit asks for the pictures
+  go.hidden=false;go.addEventListener('click',e=>{if(off)return;const r=el.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top,who=!e.detail?0:stage?Stage.hit(o,x,y):Math.hypot(x-o.x,y-(o.floor-120*o.s))>150*o.s?-1:0;
+    if(who>0){const p=pals[who-1];if(clock-p.at>.64){p.at=clock;play('boing',.4,rand(1.5,1.75))}return}   // a friend
+    if(who<0){work(x,y,0,rand(46,72),true);play('pop',.6,rand(.9,1.2));play('pluck',.4,2**(pick(PEN)/12),0,.4);aim=[clamp((x-o.x)/200,-1,1),clamp((y-o.floor+130*o.s)/200,-1,1)];held=1.2;return}
     off=true;back=0;hop=hopV=0;next=0;play('swell',.7,1.25);play('thump',.5,1.1);play('whiff',.6,.8)});
 }
 
