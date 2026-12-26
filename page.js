@@ -218,7 +218,8 @@ const PI=Math.PI,TAU=PI*2,INK='#170b3b',clamp=(v,a,b)=>Math.max(a,Math.min(b,v))
    There are two of those for every place: back, for phones, and wide, W2 across, for windows that back is too narrow for */
 const U=436,SIZE=[512,760],FOOT=[256,752],EYES=[-107,107],EYE=-336.6,PUPIL=66,TIP=[206.300,-698.900],MID=540,FLOOR=1792,LINE=1052,W=1080,W2=2560,H=2340,MARKS=[[190,732,707,584],[182,772,724,544],[173,739,791,572],[56,798,986,583],[125,742,890,570],[287,751,514,562],[146,770,796,548],[276,740,531,572],[198,740,793,572],[256,735,572,577],[164,842,760,474],[138,862,815,455],[172,824,751,486],[321,741,440,404],[194,768,697,548],[119,738,855,580],[209,741,666,569],[164,794,760,523],[224,740,638,574],[138,818,815,499],[256,737,572,575]];   // MARKS: where each landmark lies in its backdrop, as [left, top, width, height]
 const COLOURS=['red','yellow','green','pink'],FACES=['smile','half','shut','laugh','wow'],pics=new Map();
-const pic=n=>{let p=pics.get(n);if(!p){p={ok:false,bad:false,el:new Image()};pics.set(n,p);p.el.onload=()=>{p.ok=true};p.el.onerror=()=>{p.bad=true};p.el.src='art/home/'+n+'.webp';if(p.el.decode)p.el.decode().then(()=>{p.ok=true},()=>{})}return p};
+// A picture counts as here once it is unpacked, not when it has arrived: Safari draws nothing while it is still at it, and every copy below is made only once.
+const pic=n=>{let p=pics.get(n);if(!p){p={ok:false,bad:false,el:new Image()};pics.set(n,p);const e=p.el,yes=()=>{p.ok=true};e.onload=()=>{e.decode?e.decode().then(yes,yes):yes()};e.onerror=()=>{p.bad=true};e.src='art/home/'+n+'.webp'}return p};
 const crew=v=>[v,v%4+1,(v+1)%4+1].map(c=>COLOURS[c-1]);   // you, and the friend on either side
 // Which backdrop for this window: the wide one where the other is too narrow. If only the other one is here so far, that one will do, so that nothing
 // goes away when a phone is folded or unfolded, or turned. And for a wide one that never comes, too.
