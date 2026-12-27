@@ -224,8 +224,8 @@ const crew=v=>[v,v%4+1,(v+1)%4+1].map(c=>COLOURS[c-1]);   // you, and the friend
 // Which backdrop for this window: the wide one where the other is too narrow. If only the other one is here so far, that one will do, so that nothing
 // goes away when a phone is folded or unfolded, or turned. And for a wide one that never comes, too.
 const sky=(n,o)=>{const[a,b]=wide(o)?['wide-','back-']:['back-','wide-'],p=pic(a+n),q=pics.get(b+n);return((q&&q.ok&&!p.ok)||(p.bad&&a==='wide-')?b:a)+n};
-const needs=(n,o)=>[sky(n,o),'mark-'+n,'glove-open','glove-paw','pupil',...COLOURS.slice(0,3).flatMap(c=>FACES.map(f=>c+'-'+f))].map(pic);
-// Is everything here for this place, in this window? The first time anybody asks, the pictures are sent for. missing: one of them didn't come. again: next time, ask for those once more.
+const needs=(n,o)=>[...(o.set||[sky(n,o),'mark-'+n]),'glove-open','glove-paw','pupil',...COLOURS.slice(0,3).flatMap(c=>FACES.map(f=>c+'-'+f))].map(pic);
+// Is everything here for this place, in this window? (o.set: other pictures for the place itself. The website has some.) The first time anybody asks, the pictures are sent for. missing: one of them didn't come. again: next time, ask for those once more.
 const ready=(n,o)=>needs(n,o).every(p=>p.ok),missing=(n,o)=>needs(n,o).some(p=>p.bad),again=()=>{for(const[k,p]of pics)if(p.bad)pics.delete(k)};
 
 /* ---- at the size they are shown in ---- quicker to draw than a big picture that has to be made smaller again for every frame. They are made one by one, a frame each */
@@ -288,19 +288,21 @@ const wink=(t,every,off)=>{const u=(t+off)%every;return u<.045||(u>.125&&u<.17)?
 const lift=fly=>clamp((fly-.21)/.79,0,1)**2*1330;   // how high he is at a moment of the take-off, for a size of 1
 // Everybody, for one moment. o: x and what is said above, v (which colour you are), t (seconds; 0 keeps still), beat (of the tune), look (where you look), hop (how high you are after a tap), joy (how much that shows, 0 to 1),
 // thud (1 when you land, and down to 0), pals (for each friend at: how long ago the last tap was, and joy), fly (0 on the floor, 1 gone), down (how far the town has dropped), dim (how much of the friends there is yet)
+// Only on the website, where the town stays and you come back down: round (where they are in the round of nine seconds), shade (how much of your shadow there is), and for each friend own (site/page.js):
+// cheer (0 to 1), up (how high, in your widths), dent (0 to 1), lean, face, look and mind (how much of that look counts). Without it they follow your take-off, and the scene is over with it
 function cast(k,o){
-  const{x,s,u,sides,high,v,t,beat,look,hop,joy,thud,pals,fly,down,dim}=o,floor=stand(o),[me,a,b]=crew(v),z=u/U,calm=!t,bob=q=>calm?0:Math.sin((beat+q)*PI)**2,gone=fly>0,kick=ease(fly/.11);   // kick: how far the take-off has changed everybody's pose
+  const{x,s,u,sides,high,v,t,beat,look,hop,joy,thud,pals,fly,down,dim,round=t,shade=1}=o,floor=stand(o),[me,a,b]=crew(v),z=u/U,calm=!t,bob=q=>calm?0:Math.sin((beat+q)*PI)**2,gone=fly>0,kick=ease(fly/.11);   // kick: how far the take-off has changed everybody's pose
   // Now and then you wave and hop twice, and the friends join in: a round of nine seconds. between: from one moment of it to another, eased
-  const T=calm?1:t%9,between=(a,b,i=.2,o=i)=>ease((T-a)/i)*(1-ease((T-b)/o)),mood=(g,lid)=>g>.6?'laugh':g>.2?'half':lid&&!calm?lid:'smile';
+  const T=calm?1:round%9,between=(a,b,i=.2,o=i)=>ease((T-a)/i)*(1-ease((T-b)/o)),mood=(g,lid)=>g>.6?'laugh':g>.2?'half':lid&&!calm?lid:'smile';
   if(!small.size)jobs=[[me,z],[a,z*F],[b,z*F]].flatMap(([c,q])=>[...FACES.map(f=>[c+'-'+f,q]),['glove-open',q],['glove-paw',q],['pupil',q]]);if(jobs.length)sprite(...jobs.shift());
   /* the friends, a step behind */
   k.globalAlpha=dim;
   for(const[i,c,off]of[[0,a,.35],[1,b,.6]]){
-    if(!sides[i])continue;const side=i?1:-1,{at,joy}=pals[i],hit=!calm&&at<.64,n=bob(off),go=1.35+off*.5,q=calm?0:Math.sin(t*(gone?17:11)+side),
+    if(!sides[i])continue;const side=i?1:-1,{at,joy,own}=pals[i],cheer=own?own.cheer:kick,hit=!calm&&at<.64,n=bob(off),go=1.35+off*.5,wag=w=>Math.sin(t*w+side),q=calm?0:own?lerp(wag(11),wag(17),cheer):wag(gone?17:11),
       // how high: after a tap, in the wave and at the take-off. Whatever is highest counts, so that one hop runs into the next
-      most=k=>Math.min(k,high[i]),idle=calm?0:Math.max(hit?most(.21)*hump(at/.46):0,most(.15)*hump((T-go)/.42)),rise=gone?Math.max(most(.15)*Math.abs(Math.sin(Math.max(0,fly*5.6-i*.45))),idle*(1-kick)):idle,dent=calm?0:Math.max(hit?hump((at-.46)/.18):0,hump((T-go-.42)/.18))*(1-kick),
-      glad=Math.max(kick,joy,calm?0:between(1.2+off*.4,3+off*.3),calm||i?0:between(6.1,7.3)),raise=calm?0:Math.max(kick,ease(joy),between(1.3+off*.5,3+off*.3,.3,.35)),turn=(-.10+.34*q)*raise;
-    one(k,{c,face:hit&&at<.5?'laugh':mood(glad,wink(t,3.7+off,off*3)),x:x+side*sides[i],y:floor+down-BACK*u,z:z*F,own:z*F,up:rise*u,sq:.032*n-.3*rise+.11*dent*(1-clamp(rise*12,0,1)),lean:side*(.015-.02*n),look:[lerp(-side*.55+.25*Math.sin(t*.7+off*9),0,kick),lerp(.12,-.8,kick)],t,lit:calm?.8:.72+.2*Math.sin(t*9+off*20),ground:1-fly,
+      most=k=>Math.min(k,high[i]),idle=calm?0:Math.max(hit?most(.21)*hump(at/.46):0,most(.15)*hump((T-go)/.42)),rise=own?Math.max(Math.min(own.up,high[i]),idle*(1-cheer)):gone?Math.max(most(.15)*Math.abs(Math.sin(Math.max(0,fly*5.6-i*.45))),idle*(1-kick)):idle,dent=(calm?0:Math.max(hit?hump((at-.46)/.18):0,hump((T-go-.42)/.18))*(1-cheer))+(own?own.dent:0),
+      glad=Math.max(own?0:kick,joy,calm?0:between(1.2+off*.4,3+off*.3),calm||i?0:between(6.1,7.3)),raise=calm?0:Math.max(own?ease(cheer):kick,ease(joy),between(1.3+off*.5,3+off*.3,.3,.35)),turn=(-.10+.34*q)*raise,eyes=[-side*.55+.25*Math.sin(t*.7+off*9),.12];
+    one(k,{c,face:hit&&at<.5?'laugh':own&&own.face||mood(glad,wink(t,3.7+off,off*3)),x:x+side*sides[i],y:floor+down-BACK*u,z:z*F,own:z*F,up:rise*u,sq:.032*n-.3*rise+.11*dent*(1-clamp(rise*12,0,1)),lean:side*(.015-.02*n)+(own?own.lean:0),look:own?mix(eyes,own.look,own.mind):mix(eyes,[0,-.8],kick),t,lit:calm?.8:.72+.2*Math.sin(t*9+off*20),ground:own?1:1-fly,
       hands:[[-side,'open',-.30,lerp(.78,1.47,raise)+.03*n,turn,.92,true],[side,'paw',side*.43,.36+.03*n,0,.88]]});
   }
   k.globalAlpha=1;
@@ -312,11 +314,11 @@ function cast(k,o){
     l=mix(mix([lerp(-.60,-.57,wave),lerp(.44,1.44,wave)+.035*n+jump*.05,(-.34+.36*q)*wave,1.02],[-.70,1.35,-.42,1],J),[-.62,lerp(.34,.27,off),-.9*off,1],kick),
     r=mix(mix([.61,.45+.045*bob(.18),0,.98],[.72,1.31,.42,1],J),[.50+.20*hump(ease(off*2.4)),lerp(.38,1.53,ease(off*2.4)),.1,1.02],kick);
   if(off>0)flame(k,X,y-air,Z,t);
-  one(k,{c:me,face:gone?fly<.03?'half':fly<.20?'shut':'wow':hop>.02||joy>.5?'wow':mood(between(1.1,2.7,.2,.25),wink(t,3.9,0)),x:X,y,z:Z,own:z,up:air,sq,lean:calm?0:(1-kick)*(.022*Math.sin(beat*PI/2)+.03*wave*q*.5),look:gone?mix(look,[0,-1],kick):calm?[0,0]:look,t,lit:1,ground:1-Math.min(1,fly*3),
+  one(k,{c:me,face:gone?fly<.03?'half':fly<.20?'shut':'wow':hop>.02||joy>.5?'wow':mood(between(1.1,2.7,.2,.25),wink(t,3.9,0)),x:X,y,z:Z,own:z,up:air,sq,lean:calm?0:(1-kick)*(.022*Math.sin(beat*PI/2)+.03*wave*q*.5),look:gone?mix(look,[0,-1],kick):calm?[0,0]:look,t,lit:1,ground:shade*(1-Math.min(1,fly*3)),
     hands:[[-1,(kick>.5||J>.4||wave>.45)?'open':'paw',...l],[1,J>.4&&kick<.5?'open':'paw',...r]]});
   if(!calm)embers(k,X+TIP[0]*Z,y-air+TIP[1]*Z*(1-sq),Z,t,.3);
 }
-return{sky,ready,missing,again,plan,build,cast,hit,lift};
+return{pic,sky,ready,missing,again,plan,build,cast,hit,lift};
 })();
 
 const CODE='.^>v<|-*+@=!MXP',ANG=[0,-PI/2,0,PI/2,PI,PI/2,0,0,0,0,0,PI/2,0,0,0],PAIRS=['#9b5cff','#ff9500','#b6ff3d','#39c8ff','#ff5b86','#fff9ee','#17a56e','#ffcf1f'];   // PAIRS: portals and twins that belong together share a colour. Keys and their locks take them from the other end
@@ -839,37 +841,82 @@ function fizz(k,x,y,T,o){
   el.addEventListener('pointermove',e=>{const r=el.getBoundingClientRect();mouse=[e.clientX-r.left,e.clientY-r.top,clock]},{passive:true});el.addEventListener('pointerdown',e=>{const r=el.getBoundingClientRect();mouse=[e.clientX-r.left,e.clientY-r.top,clock]},{passive:true});
 }
 
-/* ---------- the end of the ride ---------- the game's own home page: you and two friends on a stage, in front of the trophy (web/js/stage.js). Tap yourself and off you go. Its pictures
-   are sent for when it is about a screen away. If one of them doesn't come, the drawn town stands in, with you on a rocket */
+/* ---------- the end of the ride ---------- you and two friends from the game's home page (web/js/stage.js), in front of the trophy. Tap yourself and off you go. The sky is drawn here, so that
+   its rays turn. The ground and the clouds are pictures (site/pictures, made by tools/art/soon.py), and like everybody on the stage they are sent for when it is about a screen away. If one of
+   them doesn't come, the drawn town stands in, with you on a rocket */
 {
-  const el=$('soon'),go=$('launch'),tally=$('tally'),n=9,P=Town.PLACES[n],tile=(k,s,v)=>{if(v===7)return bomb(k,s);block(k,s,v);k.translate(0,-s*.055);k.rotate(ANG[v]);glyph(k,s,false,false)},pals=[{at:-9,joy:0},{at:-9,joy:0}];
-  let o={x:0,w:1,h:1,floor:1,s:1,u:1,sides:[0,0],high:[0,0]},line=0,stage=null,town=null,curtain=0,waited=0,since=0,fly=0,off=false,back=0,hop=0,hopV=0,joy=0,thud=0,sky=[],next=1,gaze=[0,0],aim=[0,0],held=0,seen=false;
-  const work=(x,y,t,r,near)=>sky.push({x,y,t,r,near,a:rand(0,6),c:1+Math.random()*4|0}),drawn=()=>place({w:a.w,h:a.h,dpr:a.d,line,floor:o.floor,s:o.s,P,block,tile});
-  const burst=f=>{const c=BIT[f.c];if(f.t<0){const u=-f.t/.7,y=lerp(f.y,line,u*u);g.lineCap='round';g.strokeStyle='rgba(255,255,255,.75)';g.lineWidth=3;g.beginPath();g.moveTo(f.x,y);g.lineTo(f.x,y+16+30*u);g.stroke();return}
-    const u=f.t/.95,k=1-(1-u)**3,r=f.r*k;if(u<.3){const q=f.r*(.3+.5*k);for(const[m,q2]of[[1.17,INK],[1,PAPER],[.6,c[0]]]){g.fillStyle=q2;starPath(g,f.x,f.y,q*m,9,f.a);g.fill()}}for(let i=0;i<14;i++){const b=f.a+i*TAU/14,m=r*(i%2?1:.66),d=(1-u)*f.r*.16+1.5,x=f.x+Math.cos(b)*m,y=f.y+Math.sin(b)*m+u*u*26;g.fillStyle=INK;g.fillRect(x-d/2-1.5,y-d/2-1.5,d+3,d+3);g.fillStyle=i%2?c[0]:SUN;g.fillRect(x-d/2,y-d/2,d,d)}};
-  const a=act(el,{get fly(){return fly},get scene(){return stage?'pictures':town?'drawn':''},get up(){return[hop,...pals.map(p=>p.joy)]},hit:(x,y)=>Stage.hit(o,x,y),
+  const el=$('soon'),go=$('launch'),tally=$('tally'),n=9,P=Town.PLACES[n],tile=(k,s,v)=>{if(v===7)return bomb(k,s);block(k,s,v);k.translate(0,-s*.055);k.rotate(ANG[v]);glyph(k,s,false,false)},pals=[0,1].map(()=>({at:-9,joy:0,rest:0,leap:null,land:1,leanV:0,want:'',wink:0,own:{cheer:0,up:0,dent:0,lean:0,face:'',look:[0,0],mind:0}}));
+  let o={x:0,w:1,h:1,floor:1,s:1,u:1,sides:[0,0],high:[0,0]},line=0,scene=null,town=null,curtain=0,waited=0,since=0,fly=0,off=false,back=0,hop=0,hopV=0,joy=0,thud=0,sky=[],dust=[],next=1,gaze=[0,0],aim=[0,0],held=0,seen=false,round=0,fall=false,landed=-9,mouse=null,spin=0,whirl=0,quake=0;
+  const drawn=()=>place({w:a.w,h:a.h,dpr:a.d,line,floor:o.floor,s:o.s,P,block,tile}),cup={y:0,v:0,a:0,w:0},fresh=t=>mouse&&clock-mouse[2]<t;
+
+  /* the scene. Its pictures are measured in the pixels they were rendered in, from your feet: the ground reaches from 992 above them to 308 below, the horizon is 740 above, and the trophy
+     stands 584 above. There are two of the ground, one for phones and one for windows that one is too narrow for. In a window that is wider still, the sides are its reflection */
+  const WIDE={ground:1080,'ground-wide':4096},CUP=[572,577],PUFF=[408,216],mine={},pic=n=>mine[n]||(mine[n]=Stage.pic(n));
+  const lie=()=>{const y=o.floor-3*o.s,z=Math.max(o.s*136/436,y/1792),reach=a.w/1080,far=reach>z*1.12,[one,two]=far?['ground-wide','ground']:['ground','ground-wide'],p=pic(one),q=mine[two];return{y,q:far?z:Math.max(z,reach),name:q&&q.ok&&!p.ok||far&&p.bad?two:one}};   // y: your feet, q: how big it all is, name: which ground. Until the right one is here, the other will do
+  // Whatever doesn't move is drawn once, on a sheet as sharp as the screen. put() lays it down on whole pixels, which takes a slow phone next to no time, above all if nothing shines through (solid)
+  const sheet=(w,h,solid)=>{const c=doc.createElement('canvas'),k=c.getContext('2d',{alpha:!solid});c.width=Math.max(1,Math.ceil(w*a.d));c.height=Math.max(1,Math.ceil(h*a.d));k.scale(a.d,a.d);k.imageSmoothingQuality='high';return[c,k]},whole=v=>Math.round(v*a.d)/a.d,put=(c,x,y)=>g.drawImage(c,whole(x),whole(y),c.width/a.d,c.height/a.d);
+  const build=top=>{
+    const{y,q,name}=lie(),w=WIDE[name]*q,x=a.w/2-w/2,top1=Math.floor(y-992*q),top2=Math.floor(y-792*q),[hills,k1]=sheet(a.w,top2-top1),[floor,k2]=sheet(a.w,a.h-top2+14,true),more=Math.ceil(Math.max(0,x)/w),foot=y-584*q,f=Math.min(q*clamp((foot-top)/(CUP[1]*q),.5,1),a.w*.94/CUP[0]),[mark,m]=sheet(CUP[0]*f,CUP[1]*f);
+    for(const[k,top]of[[k1,top1],[k2,top2]])for(let i=-more;i<=more;i++){k.save();k.translate(x+i*w+(i&1?w:0),y-992*q-top);k.scale(i&1?-1:1,1);k.drawImage(pic(name).el,-.5,0,w+1,1300*q);k.restore()}   // the sky shines through the upper part
+    m.drawImage(pic('mark-'+n).el,0,0,CUP[0]*f,CUP[1]*f);return{name,hills,top1,floor,top2,mark,foot,f,puffs:[0,1,2,3].map(i=>{const p=pic('clouds').el,w=p.naturalWidth/2,h=p.naturalHeight/2,[W,H]=PUFF.map(v=>v*q),[c,k]=sheet(W,H);k.drawImage(p,i%2*w,(i>>1)*h,w,h,0,0,W,H);return{c,w:W,h:H}})}};
+  // The sky, from the red at the top to the sun behind the trophy. The clouds sway where they leave the words and the trophy alone: beside the heading if there's room, or above it, and at both sides above the hills
+  let air=null;const breathe=()=>{const{y,q}=lie(),hz=y-740*q,low=Math.ceil(y-801*q)+14,cy=y-670*q,far=Math.hypot(a.w/2,cy)*1.05,[sky,k]=sheet(a.w,low,true),deep=k.createLinearGradient(0,0,0,hz),glow=k.createRadialGradient(a.w/2,cy,0,a.w/2,cy,900*q),beam=a.k.createRadialGradient(a.w/2,cy,0,a.w/2,cy,far);   // low: the hills begin above that
+    for(const[t,c]of[[0,P.top],[.42,[222,74,54]],[.78,[250,146,48]],[1,P.low]])deep.addColorStop(t,css(c));for(const[t,v]of[[0,'226,120,.75'],[.45,'205,90,.28'],[1,'190,70,0']])glow.addColorStop(t,`rgba(255,${v})`);for(const c of[deep,glow]){k.fillStyle=c;k.fillRect(0,0,a.w,low+1)}for(const[t,v]of[[0,.1],[.22,.2],[.5,.18],[1,.03]])beam.addColorStop(t,`rgba(255,255,255,${v})`);
+    const words=doc.createRange();words.selectNodeContents(el.querySelector('.shout'));const r=words.getBoundingClientRect(),up=el.getBoundingClientRect().top,free=(a.w-r.width)/2,w=PUFF[0]*q,inner=(CUP[0]/2+50)*q,room=a.w/2-inner,down=t=>lerp(r.bottom-up,hz-190*q,t),mid=(r.top+r.bottom)/2-up,clouds=[];
+    for(const m of[-1,1]){const add=(i,x,y,z)=>clouds.push({i,x:a.w/2+m*x,y,z,p:clouds.length*1.7}),l=m<0;if(free>w*.5)add(l?0:1,a.w/2-free*.5,mid+(l?16:-22),clamp(free/w/1.2,.5,1));else if(!l)add(2,a.w*.36,(r.top-up)*.62,.55);if(room>w*2.2){const x=Math.max(inner+room*(l?.36:.27),236+w*.34);if(x<inner+room*.55)add(l?2:3,x,down(l?.44:.62),l?.68:.6);add(l?3:0,inner+room*(l?.93:.80),down(l?1:.72),l?.72:.86)}else add(l?3:1,a.w/2-room*.2,down(l?.74:.42),l?.82:.7)}
+    air={hz,low,cy,far,q,sky,beam,clouds}};
+  const heaven=()=>{const{low,cy,far,q}=air,t=calm?0:clock;put(air.sky,0,0);g.save();g.beginPath();g.rect(0,0,a.w,low);g.clip();g.fillStyle=air.beam;g.beginPath();for(let i=0;i<13;i++){const b=spin+i*TAU/13;g.moveTo(a.w/2,cy);g.lineTo(a.w/2+Math.cos(b)*far,cy+Math.sin(b)*far);g.lineTo(a.w/2+Math.cos(b+PI/13)*far,cy+Math.sin(b+PI/13)*far)}g.fill();g.restore();
+    if(scene){g.globalAlpha=curtain;for(const c of air.clouds){const p=scene.puffs[c.i],w=p.w*c.z,h=p.h*c.z;g.drawImage(p.c,c.x-w/2+Math.sin(t*(.34+.03*c.i)+c.p)*34*q,c.y-h/2+Math.sin(t*.5+c.p*2)*5*q,w,h)}g.globalAlpha=1}};
+
+  /* fireworks. at: 0 in the sky, behind the hills, 1 behind the three of you, 2 in front of everybody */
+  const work=(x,y,t,r,at)=>sky.push({x,y,t,r,at,a:rand(0,6),c:1+Math.random()*4|0}),rise=(x,t)=>work(x,rand(.12,.8)*(air.hz-170*air.q),t,rand(42,80)*clamp(o.s,.8,1.45),0),aside=()=>a.w/2+(Math.random()<.5?-1:1)*rand(.12,.46)*Math.min(a.w,1900);
+  const burst=f=>{const c=BIT[f.c];if(f.t<0){const u=-f.t/.7,y=lerp(f.y,town?line:air.hz,u*u);g.lineCap='round';g.strokeStyle='rgba(255,255,255,.75)';g.lineWidth=3;g.beginPath();g.moveTo(f.x,y);g.lineTo(f.x,y+16+30*u);g.stroke();return}
+    const u=f.t/.95,k=1-(1-u)**3,r=f.r*k;if(u<.3){const q=f.r*(.3+.5*k);for(const[m,q2]of[[1.17,INK],[1,PAPER],[.6,c[0]]]){g.fillStyle=q2;starPath(g,f.x,f.y,q*m,9,f.a);g.fill()}}g.save();g.globalAlpha*=Math.min(1,(1-u)*3.5);for(let i=0;i<16;i++){const b=f.a+i*TAU/16,m=r*(i%2?1:.62),d=(1-u)*f.r*.17+1,e=Math.min(1.5,d*.3),x=f.x+Math.cos(b)*m,y=f.y+Math.sin(b)*m+u*u*26;g.fillStyle=INK;g.fillRect(x-d/2-e,y-d/2-e,d+2*e,d+2*e);g.fillStyle=i%2?c[0]:SUN;g.fillRect(x-d/2,y-d/2,d,d)}g.restore()};
+  const smoke=(l,fast,up)=>{for(let i=0;i<l;i++){const s=i%2?1:-1;dust.push({x:o.x+s*rand(.15,.5)*o.u,y:o.floor-rand(0,.06)*o.u,vx:s*rand(.4,1)*fast*o.s,vy:-rand(.2,1)*up*o.s,t:-rand(0,.05),d:rand(.5,.85),z:rand(.22,.44),i:i%4})}};
+
+  /* the two behind him, from the moment he lights up until he's back: they stare after him, hop and wave for as long as he's gone, look up when he comes down, and the landing throws them in the
+     air. Everything glides from one thing to the next. Nobody starts a hop that wouldn't be over when he lands, so there's nothing to snap back from */
+  const friends=dt=>{
+    const gone=off&&fly>.21,due=fall?(hopV+Math.sqrt(hopV*hopV+30*hop))/15:9,high=scene?hop*46+Stage.lift(fly):0,party=gone||fall||clock-landed<.55,sight=gone&&high*o.s<o.floor||fall&&due<.6,busy=off||party;   // due: how long until he lands. sight: he can be seen
+    pals.forEach((p,i)=>{const m=p.own,side=i?1:-1,want=!party?'':sight?'wow':'laugh',x=busy?0:mouse?mouse[0]-o.x:0,y=busy?high*o.s+o.u*.14:mouse?o.floor-o.u*(.3+.55)-mouse[1]:0,dx=x-side*o.sides[i],l=Math.hypot(dx,y)||1,far=Math.min(1,l/(o.u*.5))/l;   // his eyes, or where you point
+      m.cheer=calm?+party:clamp(m.cheer+(party?dt*7:-dt*2.6),0,1);m.mind+=((busy||fresh(2.5)?1:0)-m.mind)*Math.min(1,dt*(party?12:5));m.look[0]+=(dx*far-m.look[0])*Math.min(1,dt*12);m.look[1]+=(-y*far-m.look[1])*Math.min(1,dt*12);
+      if(want!==p.want){p.want=want;p.wink=calm?0:.07}m.face=(p.wink-=dt)>0?'half':want;if(calm)return;
+      p.leanV+=(-m.lean*240-p.leanV*13)*dt;m.lean+=p.leanV*dt;p.land=Math.min(1,p.land+dt/.18);m.dent=Math.sin(p.land*PI);
+      if(p.leap){const l=p.leap,q=(l.t+=dt)/l.d;m.up=q>0&&q<1?l.h*4*q*(1-q):0;if(q>=1){p.leap=null;p.land=0;p.rest=.08}}else if(gone&&high>200&&(p.rest-=dt)<0||fall&&due>.62&&(p.rest-=dt)<0)p.leap={t:-.05*i,d:.42+.05*i,h:.15}});
+  };
+  const jolt=(v,h)=>pals.forEach((p,i)=>{p.leanV+=(i?1:-1)*v;if(h)p.leap={t:-.03-.03*i,d:.5+.03*i,h}});   // what the take-off and the landing do to them
+  // Off he goes, and the whole stage feels it when he lands
+  const blast=()=>{jolt(1.5);whirl=1;cup.w+=.35;smoke(10,330,70)},crash=()=>{fall=false;landed=clock;jolt(1.1,.21);if(!scene)return;quake=1;cup.v=230;cup.w+=(Math.random()<.5?-1:1)*.75;smoke(10,430,40);for(const t of[-.12,-.3,-.5])rise(aside(),t);play('latch',.35,.9,.24)};
+
+  const a=act(el,{get fly(){return fly},get friends(){return pals.map(p=>p.own)},get scene(){return scene?'pictures':town?'drawn':''},get trophy(){return scene&&[scene.foot-CUP[1]*scene.f,scene.foot]},get up(){return[hop,...pals.map(p=>p.joy)]},hit:(x,y)=>Stage.hit(o,x,y),
     fit(){
-      const top=Math.max(...all(el,'.shout,.badges').map(e=>e.getBoundingClientRect().bottom))-el.getBoundingClientRect().top+58,floor=a.h-clamp(a.h*.11,58,104),s=clamp(Math.min(Math.min(a.w,700)*.00272,(floor-top)/262),.5,1.8);   // the count of what you've popped goes under the heading
-      line=floor-112*s;o={x:a.w/2,w:a.w,h:a.h,floor,s};Object.assign(o,Stage.plan(o,a.w,[[],[]]));stage=Stage.ready(n,o)?Stage.build({...o,dpr:a.d,n,P,top}):null;town=!stage&&town?drawn():null},
+      const top=Math.max(...all(el,'.shout,.badges').map(e=>e.getBoundingClientRect().bottom))-el.getBoundingClientRect().top+66,floor=a.h-clamp(a.h*.11,58,104),s=clamp(Math.min(Math.min(a.w,700)*.00272,(floor-top)/290),.5,1.8);   // the count of what you've popped goes under the heading, and the trophy under that
+      line=floor-112*s;o={x:a.w/2,w:a.w,h:a.h,floor,s};Object.assign(o,Stage.plan(o,a.w,[[],[]]));breathe();o.set=[lie().name,'clouds','mark-'+n];scene=Stage.ready(n,o)?build(top):null;town=!scene&&town?drawn():null},
     step(dt){
       if(!seen){seen=true;since=clock}if(total){tally.hidden=false;const t=`You’ve popped ${total.toLocaleString('en')} on the way down.`;if(tally.textContent!==t)tally.textContent=t}
-      if(stage){if(Stage.sky(n,o)!==stage.sky)refit(a);if(!curtain&&!calm){hop=4;hopV=0;since=clock}curtain=Math.min(1,curtain+dt*4)}else if(!town){waited+=dt;if(Stage.ready(n,o))refit(a);else if(waited>4||Stage.missing(n,o))town=drawn()}
-      if(hop>0||hopV>0){hopV-=15*dt;hop+=hopV*dt;if(hop<=0){hop=0;if(hopV<-1.6)thud=1;if(hopV<-3)play('thump',.4,1.2);hopV=hopV<-1.6?Math.min(2.6,-hopV*.36):0}}
+      if(scene){if(lie().name!==scene.name)refit(a);if(!curtain&&!calm){hop=4;hopV=0;since=clock;round=0}curtain=Math.min(1,curtain+dt*4)}else if(!town){waited+=dt;if(Stage.ready(n,o))refit(a);else if(waited>4||Stage.missing(n,o))town=drawn()}
+      if(hop>0||hopV>0){hopV-=15*dt;hop+=hopV*dt;if(hop<=0){hop=0;if(hopV<-1.6)thud=1;if(hopV<-3)play('thump',.4,1.2);if(fall)crash();hopV=hopV<-1.6?Math.min(2.6,-hopV*.36):0}}
       thud=Math.max(0,thud-dt*5.5);const glad=(q,yes)=>calm?+yes:clamp(q+(yes?dt*10:-dt*4.2),0,1);joy=glad(joy,hop>0||hopV>0);for(const p of pals)p.joy=glad(p.joy,clock-p.at<.5);
-      if(off){fly=Math.min(1,fly+dt/1.05);if(!calm&&fly<1&&(next-=dt*20)<0){next=1;const e=fly*fly,[x,y]=stage?[(clock*20&1?-1:1)*rand(40,90),Stage.lift(fly)-rand(60,170)]:[e*150-60,40+e*1250];work(o.x+x*o.s,o.floor-y*o.s,0,rand(30,52),true)}
-        if(fly===1&&(back+=dt)>.6){off=false;fly=back=0;next=1.5;if(!calm){hop=stage?o.floor/(46*o.s)+4:1.25;hopV=stage?-9:0}}}   // and down again, out of the sky
-      else if(!calm&&(next-=dt)<0){next=rand(1.1,2.3);work(a.w/2+(Math.random()<.5?-1:1)*rand(.1,.44)*Math.min(a.w,1100),rand(line*.2,line*.72),-.7,rand(38,74))}
-      if((held-=dt)<0){held=rand(1.1,2.8);aim=pick([[0,0],[.2,.9],[.8,-.5],[-.8,-.2],[.5,.4]])}for(const i of[0,1])gaze[i]+=(aim[i]-gaze[i])*Math.min(1,dt*9);for(const f of sky)f.t+=dt;sky=sky.filter(f=>f.t<.95)},
+      round+=dt;friends(dt);if(off){const low=fly<.21;fly=Math.min(1,fly+dt/1.05);if(low&&fly>=.21&&!calm)blast();if(!calm&&fly<1&&(next-=dt*20)<0){next=1;const e=fly*fly,[x,y]=scene?[(clock*20&1?-1:1)*rand(40,90),Stage.lift(fly)-rand(60,170)]:[e*150-60,40+e*1250];work(o.x+x*o.s,o.floor-y*o.s,0,rand(30,52),1)}
+        if(fly===1&&(back+=dt)>.6){off=false;fly=back=0;next=1.5;if(calm)landed=clock;else{fall=true;round=3.2;hop=scene?o.floor/(46*o.s)+4:1.25;hopV=scene?-9:0}}}   // and down again, out of the sky. The next time they wave by themselves is a while after that
+      else if(!calm&&(next-=dt)<0){next=rand(1.1,2.3);rise(aside(),-.7)}
+      if(fresh(2.5)){const x=mouse[0]-o.x,y=mouse[1]-o.floor+o.u*.8,d=Math.max(o.u*.6,Math.hypot(x,y));aim=[x/d,y/d];held=.3}else if((held-=dt)<0){held=rand(1.1,2.8);aim=pick([[0,0],[.2,.9],[.8,-.5],[-.8,-.2],[.5,.4]])}for(const i of[0,1])gaze[i]+=(aim[i]-gaze[i])*Math.min(1,dt*9);for(const f of sky)f.t+=dt;sky=sky.filter(f=>f.t<.95);
+      if(calm)return;whirl*=1-Math.min(1,dt*1.3);spin+=dt*(.03+.9*whirl);quake=Math.max(0,quake-dt*3.4);for(const q of dust)if((q.t+=dt)>0){q.x+=q.vx*dt;q.y+=q.vy*dt;q.vx*=1-Math.min(1,dt*3.2)}dust=dust.filter(q=>q.t<q.d);
+      if(cup.y>0||cup.v>0){cup.v-=1500*dt;cup.y+=cup.v*dt;if(cup.y<=0){cup.y=0;cup.v=cup.v<-90?-cup.v*.34:0}}cup.w+=(-cup.a*190-cup.w*6)*dt;cup.a+=cup.w*dt},
     draw(){
-      start(a);const near=q=>{for(const f of sky)if(!!f.near===q)burst(f)},t=calm?0:clock-since,z=clock%3.9;
-      if(curtain<1){const y=g.createLinearGradient(0,0,0,line);y.addColorStop(0,css(P.top));y.addColorStop(1,css(P.low));g.fillStyle=y;g.fillRect(0,0,a.w,a.h)}
-      if(stage){g.globalAlpha=curtain;g.drawImage(stage.lid,0,0,a.w,stage.lid.height/a.d);g.drawImage(stage.back,0,0,a.w,a.h);g.globalAlpha=1;near(false);g.globalAlpha=curtain;g.drawImage(stage.mark,...stage.at);g.globalAlpha=1;if(off)near(true);   // what flies up goes off behind the trophy
-        Stage.cast(g,{...o,v:1,t,beat:t*1.45,look:gaze,hop,joy,thud,pals:pals.map(p=>({at:clock-p.at,joy:p.joy})),fly,down:0,dim:curtain});if(!off)near(true);return}
-      if(town){g.drawImage(town,0,0,a.w,a.h);Town.hero(g,{x:o.x,y:o.floor,s:o.s,t:calm?0:clock,v:1,fly,pad:off?clamp(1-fly*4,0,1):1,hop,beat:calm?0:clock*1.45,wave:1,look:gaze,blink:calm||z>.17?0:Math.sin(z/.17*PI),block,rr})}near(false);near(true)}});
+      start(a);const show=q=>{for(const f of sky)if(f.at===q)burst(f)},t=calm?0:clock-since,z=clock%3.9;
+      if(town){g.drawImage(town,0,0,a.w,a.h);Town.hero(g,{x:o.x,y:o.floor,s:o.s,t:calm?0:clock,v:1,fly,pad:off?clamp(1-fly*4,0,1):1,hop,beat:calm?0:clock*1.45,wave:1,look:gaze,blink:calm||z>.17?0:Math.sin(z/.17*PI),block,rr});for(const f of sky)burst(f);return}
+      heaven();show(0);if(curtain<1){g.fillStyle=P.near;g.fillRect(0,air.low,a.w,a.h-air.low)}if(!scene)return;
+      const{mark,foot,f}=scene,w=CUP[0]*f,h=CUP[1]*f,rx=o.u*1.9;g.save();g.translate(0,whole(quake*quake*5*o.s*Math.sin(clock*70)));g.globalAlpha=curtain;put(scene.hills,0,scene.top1);put(scene.floor,0,scene.top2);
+      g.save();g.translate(whole(o.x+(fly>.21&&fly<.6?rand(-1.3,1.3)*o.s:0)),whole(foot-cup.y*o.s));if(Math.abs(cup.a)>.0004)g.rotate(cup.a);put(mark,-w/2,-h);const tw=calm?0:Math.sin(clamp((clock%5.3)/.6,0,1)*PI);if(tw>0){g.fillStyle=PAPER;starPath(g,-w*.31,-h*.86,34*o.s*tw,4,clock*1.4,.2);g.fill()}g.restore();g.globalAlpha=1;
+      const lit=Math.sin(clamp((fly-.17)/.42,0,1)*PI);if(lit>0){g.save();g.translate(o.x,o.floor);g.scale(1,.3);const c=g.createRadialGradient(0,0,0,0,0,rx);c.addColorStop(0,`rgba(255,240,150,${.85*lit})`);c.addColorStop(.4,`rgba(255,190,60,${.4*lit})`);c.addColorStop(1,'rgba(255,150,40,0)');g.fillStyle=c;g.fillRect(-rx,-rx,2*rx,2*rx);g.restore()}
+      show(1);Stage.cast(g,{...o,v:1,t,beat:t*1.45,look:gaze,hop,joy,thud,pals:pals.map(p=>({at:clock-p.at,joy:p.joy,own:p.own})),fly,down:0,dim:curtain,round:calm?0:round,shade:fall?clamp(1-hop/7,0,1):1});
+      for(const q of dust)if(q.t>0){const u=q.t/q.d,p=scene.puffs[q.i],w=p.w*q.z*(.55+.75*u);g.globalAlpha=(1-u)**1.3;g.drawImage(p.c,q.x-w/2,q.y-w*p.h/p.w*.6,w,w*p.h/p.w)}g.globalAlpha=1;g.restore();show(2)}});
   new IntersectionObserver((l,me)=>{if(l.some(e=>e.isIntersecting)){me.disconnect();refit(a)}},{rootMargin:'900px 0px'}).observe(el);   // refit asks for the pictures
-  go.hidden=false;go.addEventListener('click',e=>{if(off)return;const r=el.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top,who=!e.detail?0:stage?Stage.hit(o,x,y):Math.hypot(x-o.x,y-(o.floor-120*o.s))>150*o.s?-1:0;
+  el.addEventListener('pointermove',e=>{if(e.pointerType==='mouse'){const r=el.getBoundingClientRect();mouse=[e.clientX-r.left,e.clientY-r.top,clock]}},{passive:true});
+  go.hidden=false;go.addEventListener('click',e=>{const r=el.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;let who=!e.detail?0:scene?Stage.hit(o,x,y):Math.hypot(x-o.x,y-(o.floor-120*o.s))>150*o.s?-1:0;if(!who&&(off||fall)){if(!e.detail)return;who=-1}   // nobody there right now
     if(who>0){const p=pals[who-1];if(clock-p.at>.64){p.at=clock;play('boing',.4,rand(1.5,1.75))}return}   // a friend
-    if(who<0){work(x,y,0,rand(46,72),true);play('pop',.6,rand(.9,1.2));play('pluck',.4,2**(pick(PEN)/12),0,.4);aim=[clamp((x-o.x)/200,-1,1),clamp((y-o.floor+130*o.s)/200,-1,1)];held=1.2;return}
+    if(who<0){work(x,y,0,rand(46,72)*clamp(o.s,.8,1.45),2);play('pop',.6,rand(.9,1.2));play('pluck',.4,2**(pick(PEN)/12),0,.4);mouse=[x,y,clock];return}
     off=true;back=0;hop=hopV=0;next=0;play('swell',.7,1.25);play('thump',.5,1.1);play('whiff',.6,.8)});
 }
 
