@@ -776,7 +776,7 @@ function fizz(k,x,y,T,o){
 
 /* ---------- lights out ---------- pull the cord, and they all hope it's their turn */
 {
-  const el=$('lamp'),cord=$('cord'),row=$('row'),hush=$('hush'),veil=doc.createElement('canvas'),vk=veil.getContext('2d'),WORDS=['Shh. They’re asleep.','They all want to be picked.','That’s what they wanted.'],GANG={3:[2,1,3],5:[4,2,1,3,9],7:[5,4,2,1,3,9,4]};
+  const el=$('lamp'),cord=$('cord'),row=$('row'),hush=$('hush'),veil=doc.createElement('canvas'),vk=veil.getContext('2d'),WORDS=['Shh, they’re asleep','They all want to be picked','That’s what they wanted'],GANG={3:[2,1,3],5:[4,2,1,3,9],7:[5,4,2,1,3,9,4]};
   let gang=[],T=100,floor=0,on=false,lit=0,flick=0,mode='sleep',due=[],after=0,heat=0,flash=0,shake=0,score=0,front=0,frontV=0,mouse=null;const fx={S:60,stars:[],rings:[],cubes:[]};
   const word=i=>{if(hush.textContent!==WORDS[i]){hush.textContent=WORDS[i];say(WORDS[i])}},labels=()=>gang.forEach(f=>{f.b.textContent=on?`Pop the ${f.name} one`:`Poke the ${f.name} one`;f.b.hidden=!f.on});
   const NAMES={1:'red',2:'yellow',3:'green',4:'pink',5:'white',9:'blue'};
